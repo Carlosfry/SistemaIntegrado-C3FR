@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accesos · Carlo's Fry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#FFF9F0;--paper-raised:#FFFFFF;--ink:#1A1512;--ink-soft:#5A5148;--paprika:#F1660A;--paprika-dark:#C24E00;--teal:#1A6B4A;--danger:#B3261E;--line:#EFE6D6;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh}
+  header{background:var(--ink);padding:16px 18px 14px;border-bottom:3px solid var(--paprika)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--paprika);margin-bottom:3px}
+  h1{font-family:'Fraunces',serif;font-size:22px;color:#FFF9F0}
+  main{padding:16px 18px 40px;max-width:720px;margin:0 auto}
+  .nota{background:#FFF3CC;border:1.5px solid #E8D58A;border-radius:10px;padding:12px;font-size:12.5px;line-height:1.5;margin-bottom:14px}
+  .card{background:var(--paper-raised);border:1.5px solid var(--line);border-left:4px solid var(--paprika);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .card .t{font-weight:700;font-size:14px;word-break:break-all}
+  .card .m{font-size:12px;color:var(--ink-soft);margin:6px 0 8px;line-height:1.45}
+  .tag{display:inline-block;margin:6px 6px 0 0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+  .tag.on{background:#E6F4EE;color:var(--teal)} .tag.off{background:#FBE4E1;color:var(--danger)} .tag.adm{background:#FFE9D6;color:var(--paprika-dark)}
+  .btn{font-family:'Inter';font-size:13px;font-weight:700;border:none;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--paprika);color:#fff}
+  .btn.sec{background:#EFE9DF;color:var(--ink)} .btn.full{width:100%}
+  label.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  label.chk input{width:20px;height:20px;accent-color:var(--paprika)}
+  .lab{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px}
+  input.txt{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink)}
+  input.txt[readonly]{background:#F4EEE3}
+  .empty{padding:18px;text-align:center;color:var(--ink-soft);font-size:13px}
+  .err{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:16px}
+  .row{display:flex;gap:8px;margin-top:14px}.row .btn{flex:1}
+  a.vol{color:#CBBFAE;text-decoration:none;margin-left:10px}
+
+  #loginOverlay{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px;}
+  #loginOverlay .lg-card{background:var(--paper-raised);border-radius:14px;padding:26px 22px;width:100%;max-width:380px;border-top:4px solid var(--paprika);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+  #loginOverlay .lg-eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px;}
+  #loginOverlay h2{font-size:20px;color:var(--ink);margin-bottom:4px;}
+  #loginOverlay .lg-sub{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.45;}
+  #loginOverlay label{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px;}
+  #loginOverlay input{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter';}
+  #loginOverlay input:focus{outline:none;border-color:var(--paprika);}
+  #loginOverlay .lg-btn{width:100%;margin-top:18px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:var(--paprika);color:#fff;cursor:pointer;font-family:'Inter';}
+  #loginOverlay .lg-btn:disabled{opacity:.6;cursor:wait;}
+  #loginOverlay .lg-link{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--paprika-dark);cursor:pointer;background:none;border:none;width:100%;font-family:'Inter';}
+  #loginOverlay .lg-msg{margin-top:12px;font-size:12.5px;min-height:16px;line-height:1.4;}
+  #loginOverlay .lg-msg.err{color:#B3261E;} #loginOverlay .lg-msg.ok{color:var(--teal);}
+  #loginOverlay .lg-legal{margin-top:16px;padding-top:12px;border-top:1px solid #EFE6D6;font-size:10.5px;color:var(--ink-soft);line-height:1.45;}
+  #loginOverlay .lg-wait{text-align:center;color:var(--ink-soft);font-size:13px;padding:10px 0;}
+  #userbar{display:none;margin-top:8px;font-family:'JetBrains Mono';font-size:10px;color:#CBBFAE;align-items:center;gap:10px;flex-wrap:wrap;}
+  #userbar button{font-family:'JetBrains Mono';font-size:10px;background:transparent;color:var(--paprika);border:1px solid var(--paprika);border-radius:999px;padding:3px 10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="lg-card">
+    <div class="lg-eyebrow">Acceso restringido</div>
+    <h2>CARLO'S FRY</h2>
+    <div class="lg-sub">Administración de accesos. Solo para administradores.</div>
+    <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-denied" style="display:none">
+      <div id="lg-denied-msg" class="lg-msg err" style="font-size:14px;line-height:1.5"></div>
+      <button id="lg-out2" class="lg-btn" type="button">Cerrar sesión</button>
+      <a class="lg-link" href="./" style="text-decoration:none">← Volver al portal</a>
+    </div>
+    <div id="lg-form" style="display:none">
+      <label for="lg-email">Correo</label>
+      <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
+      <label for="lg-pass">Contraseña</label>
+      <input id="lg-pass" type="password" autocomplete="current-password">
+      <button id="lg-btn" class="lg-btn" type="button">Ingresar</button>
+      <button id="lg-reset" class="lg-link" type="button">¿Olvidaste tu contraseña?</button>
+      <div id="lg-msg" class="lg-msg"></div>
+      <div class="lg-legal">Información de uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012. Cada acceso y cambio queda registrado en la bitácora.</div>
+    </div>
+  </div>
+</div>
+<header>
+  <div class="eyebrow">Administración · C3FR <a class="vol" href="./">← Portal</a></div>
+  <h1>Accesos por módulo</h1>
+  <div id="userbar"><span id="ub-email"></span><button id="ub-out" type="button">Cerrar sesión</button></div>
+</header>
+<main id="acc-app">
+  <div class="empty">Cargando…</div>
+</main>
+<script>
+window.fbReady = new Promise(function(r){ window.__fbResolve = r; });
+setTimeout(function(){ if(!window.__fbAlive){ var o=document.getElementById('loginOverlay'); if(o) o.style.display='none'; window.__fbResolve(null); } }, 12000);
+</script>
+<script type="module">
+window.__fbAlive = true;
+const MODULO = 'accesos';
+const SOLO_ADMIN = true;
+const $ = id => document.getElementById(id);
+const overlay = $('loginOverlay');
+const ocultarOverlay = () => { overlay.style.display = 'none'; };
+const paneles = (w, f, d) => { $('lg-wait').style.display = w; $('lg-form').style.display = f; $('lg-denied').style.display = d; };
+const mostrarForm = () => { overlay.style.display = 'flex'; paneles('none', 'block', 'none'); setTimeout(() => $('lg-email').focus(), 50); };
+const mostrarEspera = t => { overlay.style.display = 'flex'; $('lg-wait').textContent = t || 'Verificando acceso…'; paneles('block', 'none', 'none'); };
+const mostrarDenegado = t => { overlay.style.display = 'flex'; paneles('none', 'none', 'block'); $('lg-denied-msg').textContent = t; };
+const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
+const errorEs = c => ({
+  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  'auth/wrong-password': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/invalid-email': 'El correo no tiene un formato válido.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada. Contacta al administrador.',
+  'auth/operation-not-allowed': 'El acceso con correo no está activado en Firebase (Authentication → Método de acceso).',
+  'auth/operation-not-supported-in-this-environment': 'Este visor no permite iniciar sesión. Abre el archivo con Chrome.'
+}[c] || ('No fue posible iniciar sesión' + (c ? ' (' + c + ')' : '') + '. Inténtalo de nuevo.'));
+
+try {
+  const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const base = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [app, auth, fs] = await lim(Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]), 12000);
+
+  const a = app.initializeApp({
+    apiKey: "AIzaSyBPuvraFvFIQ3xstNgDr9mwqlOg9lQ5MR8",
+    authDomain: "sistema-integrado-c3fr.firebaseapp.com",
+    projectId: "sistema-integrado-c3fr",
+    storageBucket: "sistema-integrado-c3fr.firebasestorage.app",
+    messagingSenderId: "380123867256",
+    appId: "1:380123867256:web:04dfc1c91c32335469258d"
+  });
+  let au;
+  try {
+    au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+  } catch (e) { au = auth.getAuth(a); }
+  const db = fs.getFirestore(a);
+  let abierto = false, primera = false;
+  setTimeout(() => {
+    if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
+  }, 8000);
+
+  auth.onAuthStateChanged(au, async user => {
+    primera = true;
+    if (user) {
+      const email = (user.email || '').toLowerCase();
+      mostrarEspera('Verificando permisos…');
+      try {
+        const ps = await lim(fs.getDoc(fs.doc(db, 'permisos', email)), 12000);
+        const p = ps.exists() ? ps.data() : null;
+        const modOk = !!(p && Array.isArray(p.modulos) && p.modulos.indexOf(MODULO) >= 0);
+        const ok = !!(p && p.activo === true && (p.admin === true || (!SOLO_ADMIN && modOk)));
+        if (!ok) {
+          mostrarDenegado(SOLO_ADMIN
+            ? 'La cuenta ' + email + ' no es administradora. Esta sección es solo para administradores.'
+            : 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.');
+          return;
+        }
+      } catch (e) {
+        mostrarDenegado(e && e.code === 'permission-denied'
+          ? 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.'
+          : 'No se pudo verificar tu permiso. Revisa tu conexión y vuelve a intentarlo.');
+        return;
+      }
+      window.__user = email;
+      $('ub-email').textContent = '👤 ' + email;
+      $('userbar').style.display = 'flex';
+      ocultarOverlay();
+      if (!abierto) {
+        abierto = true;
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, collection: fs.collection, getDocs: fs.getDocs, query: fs.query, where: fs.where, orderBy: fs.orderBy, limit: fs.limit, writeBatch: fs.writeBatch });
+      }
+    } else {
+      if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
+      mostrarForm();
+    }
+  });
+
+  const entrar = async () => {
+    const email = $('lg-email').value.trim(), pass = $('lg-pass').value;
+    if (!email || !pass) { msg('Escribe tu correo y contraseña.', 'err'); return; }
+    $('lg-btn').disabled = true; msg('Verificando…');
+    try { await lim(auth.signInWithEmailAndPassword(au, email, pass), 15000); }
+    catch (e) { msg(e.message === 'timeout' ? 'El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.' : errorEs(e.code), 'err'); }
+    $('lg-btn').disabled = false;
+  };
+  $('lg-btn').onclick = entrar;
+  $('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('lg-reset').onclick = async () => {
+    const email = $('lg-email').value.trim();
+    if (!email) { msg('Escribe tu correo arriba y vuelve a tocar esta opción.', 'err'); return; }
+    try { await auth.sendPasswordResetEmail(au, email); msg('Si el correo está registrado, recibirás un enlace para restablecer la contraseña.', 'ok'); }
+    catch (e) { msg(errorEs(e.code), 'err'); }
+  };
+  $('ub-out').onclick = () => auth.signOut(au);
+  $('lg-out2').onclick = () => auth.signOut(au);
+
+} catch (e) {
+  console.error('Firebase no cargó:', e);
+  ocultarOverlay();
+  window.__fbResolve(null);   // modo local: la app sigue funcionando
+}
+</script>
+<script type="module">
+const fb = await window.fbReady;
+const $ = id => document.getElementById(id);
+const root = $('acc-app');
+const MODS = [
+  ['gestion-documental','Gestión Documental'], ['inspecciones','Inspecciones de Calidad'], ['sg-sst','SG-SST'],
+  ['custodia-legal','Custodia Legal'], ['pqrs','PQRS'], ['produccion-ventas','Producción y Ventas'],
+  ['talento-humano','Talento Humano'], ['contabilidad','Contabilidad Integral'], ['tablero-gerencial','Tablero Gerencial']
+];
+const nombreMod = id => (MODS.find(m => m[0] === id) || [id, id])[1];
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+if (!fb) {
+  root.innerHTML = '<div class="empty">No se pudo conectar con Firebase. Abre esta página desde la dirección web del portal.</div>';
+} else {
+  let lista = [];
+  const yo = () => window.__user || '';
+
+  async function cargar() {
+    const sn = await fb.getDocs(fb.collection(fb.db, 'permisos'));
+    lista = []; sn.forEach(d => lista.push(Object.assign({ email: d.id }, d.data())));
+    lista.sort((a, b) => a.email.localeCompare(b.email));
+    pintar();
+  }
+  function pintar() {
+    root.innerHTML =
+      '<div class="nota"><b>Cómo dar acceso a una persona:</b><br>1) Crea su usuario en Firebase → Authentication → Usuarios → Agregar usuario.<br>2) Aquí, toca <b>+ Agregar acceso</b>, escribe el mismo correo (en minúsculas) y marca los módulos que puede usar.</div>' +
+      '<button class="btn full" id="btn-nuevo" style="margin-bottom:14px">+ Agregar acceso</button>' +
+      '<div id="lista">' + (lista.map(u =>
+        '<div class="card"><div class="t">' + esc(u.email) + '</div>' +
+        (u.admin ? '<span class="tag adm">Administrador</span>' : '') +
+        (u.activo ? '<span class="tag on">Activo</span>' : '<span class="tag off">Inactivo</span>') +
+        '<div class="m">' + (u.admin ? 'Acceso a todos los módulos.' : ((u.modulos || []).map(nombreMod).join(' · ') || 'Sin módulos asignados.')) + '</div>' +
+        '<button class="btn sec" data-edit="' + esc(u.email) + '">Editar</button></div>'
+      ).join('') || '<div class="empty">Aún no hay accesos registrados.</div>') + '</div>';
+    $('btn-nuevo').onclick = () => editor('');
+    root.querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => editor(b.dataset.edit); });
+  }
+  function editor(email) {
+    const u = email ? lista.find(x => x.email === email) : { email: '', activo: true, admin: false, modulos: [] };
+    const propio = email && email === yo();
+    root.innerHTML =
+      '<div class="card"><div class="t">' + (email ? 'Editar acceso' : 'Nuevo acceso') + '</div>' +
+      '<label class="lab" for="e-email">Correo (el mismo de Authentication)</label>' +
+      '<input class="txt" id="e-email" type="email" autocapitalize="none" inputmode="email" value="' + esc(u.email) + '"' + (email ? ' readonly' : '') + '>' +
+      '<label class="chk"><input type="checkbox" id="e-activo"' + (u.activo ? ' checked' : '') + (propio ? ' disabled' : '') + '> Cuenta activa</label>' +
+      '<label class="chk"><input type="checkbox" id="e-admin"' + (u.admin ? ' checked' : '') + (propio ? ' disabled' : '') + '> Administrador (todos los módulos y esta página)</label>' +
+      '<span class="lab">Módulos permitidos</span>' +
+      MODS.map(m => '<label class="chk"><input type="checkbox" data-mod="' + m[0] + '"' + ((u.modulos || []).indexOf(m[0]) >= 0 ? ' checked' : '') + '> ' + m[1] + '</label>').join('') +
+      (propio ? '<div class="m">Tu propia cuenta no se puede desactivar ni quitar como administradora desde aquí.</div>' : '') +
+      '<div class="err" id="e-err"></div>' +
+      '<div class="row"><button class="btn sec" id="e-cancel">Cancelar</button><button class="btn" id="e-save">Guardar</button></div></div>';
+    $('e-cancel').onclick = pintar;
+    $('e-save').onclick = async () => {
+      const em = $('e-email').value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('e-err').textContent = 'Escribe un correo válido.'; return; }
+      const mods = Array.from(root.querySelectorAll('[data-mod]')).filter(c => c.checked).map(c => c.dataset.mod);
+      const admin = $('e-admin').checked, activo = $('e-activo').checked;
+      if (!admin && activo && !mods.length) { $('e-err').textContent = 'Marca al menos un módulo, o desactiva la cuenta.'; return; }
+      $('e-save').disabled = true; $('e-err').textContent = 'Guardando…';
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'permisos', em), { activo, admin, modulos: mods, actualizadoPor: yo(), actualizadoEn: new Date().toISOString() });
+        await cargar();
+      } catch (e) { $('e-err').textContent = 'No se pudo guardar. Verifica tu conexión y tus permisos.'; $('e-save').disabled = false; }
+    };
+  }
+  try { await cargar(); } catch (e) { root.innerHTML = '<div class="empty">No se pudo cargar la lista de accesos. Verifica tu conexión.</div>'; }
+}
+</script>
+</body>
+</html>

@@ -134,6 +134,11 @@
     <h2>CARLO'S FRY</h2>
     <div class="lg-sub">Centro de Gestión Documental — SIG. Ingresa con tu cuenta autorizada.</div>
     <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-denied" style="display:none">
+      <div id="lg-denied-msg" class="lg-msg err" style="font-size:14px;line-height:1.5"></div>
+      <button id="lg-out2" class="lg-btn" type="button">Cerrar sesión</button>
+      <a class="lg-link" href="./" style="text-decoration:none">← Volver al portal</a>
+    </div>
     <div id="lg-form" style="display:none">
       <label for="lg-email">Correo</label>
       <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
@@ -223,6 +228,7 @@ async function fbGet(nombre){
 async function fbSet(nombre,payload){
   var limpio=JSON.parse(JSON.stringify(payload));
   var fb=await window.fbReady;
+  if(fb && !window.__cargaOk) return false;   // la carga inicial no terminó bien: no se sobrescribe la nube
   if(fb){
     try{ await fb.setDoc(fb.doc(fb.db,FB_COL,nombre),limpio); return 'nube'; }
     catch(e){ console.error('Firestore escritura falló',e); }
@@ -342,6 +348,8 @@ async function loadData(){
   try{
     var keys=Object.keys(BLOQUES);
     var results=await Promise.all(keys.map(function(k){ return fbGet(k); }));
+    var fbx=await window.fbReady;
+    window.__cargaOk = !fbx || results.every(function(r){ return r.src==='nube'; });
     var some=results.some(function(r){ return r.data; });
     if(some){
       keys.forEach(function(k,i){
@@ -1338,15 +1346,15 @@ loadData();
 </script>
 <script type="module">
 window.__fbAlive = true;
+const MODULO = 'gestion-documental';
+const SOLO_ADMIN = false;
 const $ = id => document.getElementById(id);
 const overlay = $('loginOverlay');
 const ocultarOverlay = () => { overlay.style.display = 'none'; };
-const mostrarForm = () => {
-  overlay.style.display = 'flex';
-  $('lg-wait').style.display = 'none';
-  $('lg-form').style.display = 'block';
-  setTimeout(() => $('lg-email').focus(), 50);
-};
+const paneles = (w, f, d) => { $('lg-wait').style.display = w; $('lg-form').style.display = f; $('lg-denied').style.display = d; };
+const mostrarForm = () => { overlay.style.display = 'flex'; paneles('none', 'block', 'none'); setTimeout(() => $('lg-email').focus(), 50); };
+const mostrarEspera = t => { overlay.style.display = 'flex'; $('lg-wait').textContent = t || 'Verificando acceso…'; paneles('block', 'none', 'none'); };
+const mostrarDenegado = t => { overlay.style.display = 'flex'; paneles('none', 'none', 'block'); $('lg-denied-msg').textContent = t; };
 const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
 const errorEs = c => ({
   'auth/invalid-credential': 'Correo o contraseña incorrectos.',
@@ -1387,16 +1395,35 @@ try {
     if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
   }, 8000);
 
-  auth.onAuthStateChanged(au, user => {
+  auth.onAuthStateChanged(au, async user => {
     primera = true;
     if (user) {
-      window.__user = user.email || '';
-      $('ub-email').textContent = '👤 ' + window.__user;
+      const email = (user.email || '').toLowerCase();
+      mostrarEspera('Verificando permisos…');
+      try {
+        const ps = await lim(fs.getDoc(fs.doc(db, 'permisos', email)), 12000);
+        const p = ps.exists() ? ps.data() : null;
+        const modOk = !!(p && Array.isArray(p.modulos) && p.modulos.indexOf(MODULO) >= 0);
+        const ok = !!(p && p.activo === true && (p.admin === true || (!SOLO_ADMIN && modOk)));
+        if (!ok) {
+          mostrarDenegado(SOLO_ADMIN
+            ? 'La cuenta ' + email + ' no es administradora. Esta sección es solo para administradores.'
+            : 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.');
+          return;
+        }
+      } catch (e) {
+        mostrarDenegado(e && e.code === 'permission-denied'
+          ? 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.'
+          : 'No se pudo verificar tu permiso. Revisa tu conexión y vuelve a intentarlo.');
+        return;
+      }
+      window.__user = email;
+      $('ub-email').textContent = '👤 ' + email;
       $('userbar').style.display = 'flex';
       ocultarOverlay();
       if (!abierto) {
         abierto = true;
-        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc });
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, collection: fs.collection, getDocs: fs.getDocs, query: fs.query, where: fs.where, orderBy: fs.orderBy, limit: fs.limit, writeBatch: fs.writeBatch });
       }
     } else {
       if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
@@ -1421,6 +1448,7 @@ try {
     catch (e) { msg(errorEs(e.code), 'err'); }
   };
   $('ub-out').onclick = () => auth.signOut(au);
+  $('lg-out2').onclick = () => auth.signOut(au);
 
 } catch (e) {
   console.error('Firebase no cargó:', e);
