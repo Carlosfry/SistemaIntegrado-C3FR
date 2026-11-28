@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carlo's Fry · Sistema Integrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#FFF9F0;--paper-raised:#FFFFFF;--ink:#1A1512;--ink-soft:#5A5148;--paprika:#F1660A;--paprika-dark:#C24E00;--teal:#1A6B4A;--line:#EFE6D6;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh}
+  header{background:var(--ink);padding:22px 18px 18px;border-bottom:3px solid var(--paprika)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px}
+  h1{font-family:'Fraunces',serif;font-size:26px;color:#FFF9F0;line-height:1.15}
+  .sub{font-size:12px;color:#CBBFAE;margin-top:6px;line-height:1.45}
+  main{padding:18px;max-width:760px;margin:0 auto}
+  h2{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:6px 0 12px}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  .card{display:block;background:var(--paper-raised);border:1.5px solid var(--line);border-left:4px solid var(--paprika);border-radius:10px;padding:14px 14px 13px;text-decoration:none;color:inherit}
+  a.card:active{background:#FFF3E6}
+  .card .t{font-weight:700;font-size:15px;color:var(--ink)}
+  .card .d{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.4}
+  .tag{display:inline-block;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+  .tag.on{background:#E6F4EE;color:var(--teal)}
+  .tag.off{background:#EFE9DF;color:var(--ink-soft)}
+  .card.off{border-left-color:#D9CFC0;opacity:.72}
+  footer{max-width:760px;margin:10px auto 28px;padding:0 18px;font-size:11px;color:var(--ink-soft);line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Sistema Integrado · C3FR</div>
+  <h1>CARLO'S FRY</h1>
+  <div class="sub">Portal de aplicativos de gestión. Cada módulo solicita inicio de sesión con cuenta autorizada.</div>
+</header>
+<main>
+  <h2>Disponibles</h2>
+  <div class="grid">
+    <a class="card" href="gestion-documental.html">
+      <div class="t">Gestión Documental</div>
+      <div class="d">Índice de documentos, creador con plantillas, cumplimiento Res. 2674/2013, biblioteca normativa y bitácora.</div>
+      <span class="tag on">● En la nube</span>
+    </a>
+  </div>
+  <h2 style="margin-top:22px">En migración a la nube</h2>
+  <div class="grid">
+    <div class="card off"><div class="t">Producción y Ventas</div><div class="d">Proveedores, inventario, recetas, POS y caja.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">Gestión de Talento Humano</div><div class="d">Empleados, contratos, nómina y capacitación.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">Inspecciones de Calidad</div><div class="d">Siete módulos de inspección con firma digital.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">SG-SST</div><div class="d">Matriz GTC-45, incidentes, EPP e indicadores.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">Custodia Legal</div><div class="d">DIAN, Cámara, INVIMA, ARL y demás, con alertas de vencimiento.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">Contabilidad Integral</div><div class="d">Libro diario, estados financieros y tributario.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">PQRS</div><div class="d">Radicación, SLA y satisfacción del cliente.</div><span class="tag off">Próximamente</span></div>
+    <div class="card off"><div class="t">Tablero Gerencial</div><div class="d">Indicadores clave y alertas ejecutivas.</div><span class="tag off">Próximamente</span></div>
+  </div>
+</main>
+<footer>Uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012 y el Decreto 1377 de 2013.</footer>
+</body>
+</html>
