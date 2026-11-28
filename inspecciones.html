@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>INSPECCIONES — CARLO'S FRY</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#FFF6E9;--paper-raised:#fff;--ink:#1A1512;--ink-soft:#5A5148;
+    --paprika:#F1660A;--paprika-dark:#C24E00;--amber:#B8860B;--amber-soft:#FFF3CC;
+    --teal:#1A6B4A;--teal-soft:#E6F4EE;--danger:#B3261E;--danger-soft:#FBE4E1;
+    --edit:#7A6A4F;--edit-soft:#F1EBDD;--line:rgba(26,21,18,0.14);}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;}
+  header{background:var(--ink);color:#fff;padding:12px 16px 8px;}
+  header .ey{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:2px;}
+  header h1{font-family:'Fraunces';font-size:17px;font-weight:700;}
+  header .sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;}
+  nav.tabs{display:flex;overflow-x:auto;background:var(--ink);padding:0 6px;gap:1px;border-bottom:2px solid var(--paprika);}
+  nav.tabs button{flex-shrink:0;padding:8px 9px;border:none;background:none;color:rgba(255,255,255,.55);font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px;}
+  nav.tabs button.active{color:var(--paprika);border-bottom-color:var(--paprika);}
+  #app{padding:12px 14px;max-width:600px;margin:0 auto;}
+  #printArea{display:none;}
+  @media print{body>*:not(#printArea){display:none!important;}#printArea{display:block!important;}}
+  .card{background:var(--paper-raised);border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:9px;}
+  .stat-row{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:65px;background:var(--paper-raised);border:1px solid var(--line);border-radius:9px;padding:9px 7px;text-align:center;}
+  .stat .n{font-family:'JetBrains Mono';font-weight:700;font-size:19px;}
+  .stat .l{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-top:1px;}
+  .stat.ok .n{color:var(--teal);}.stat.warning .n{color:var(--amber);}.stat.danger .n{color:var(--danger);}
+  .btn{font-family:'Inter';font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:7px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;}
+  .btn.sec{background:none;color:var(--ink);}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .btn.accent{background:var(--paprika);border-color:var(--paprika);color:#fff;}
+  .btn.full{width:100%;padding:11px;font-size:13.5px;margin-top:7px;}
+  label{display:block;font-weight:600;font-size:11.5px;color:var(--ink-soft);margin:9px 0 3px;text-transform:uppercase;letter-spacing:.04em;}
+  input,select,textarea{width:100%;padding:8px 11px;border:1.5px solid var(--line);border-radius:7px;background:var(--paper-raised);font-size:13px;font-family:'Inter';color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--paprika);outline-offset:1px;}
+  textarea{resize:vertical;}
+  .field-row{display:flex;gap:7px;}.field-row>div{flex:1;}
+  .empty{text-align:center;color:var(--ink-soft);padding:18px;font-size:13px;}
+  .warn-box{background:var(--amber-soft);border:1px solid var(--amber);border-radius:7px;padding:9px 11px;font-size:12.5px;margin-bottom:11px;line-height:1.5;}
+  .info-box{background:var(--teal-soft);border:1px solid var(--teal);border-radius:7px;padding:9px 11px;font-size:12.5px;margin-bottom:11px;line-height:1.5;}
+  .stamp{font-family:'JetBrains Mono';font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;border:1.5px dashed;white-space:nowrap;text-transform:uppercase;}
+  .stamp.ok{color:var(--teal);border-color:var(--teal);background:var(--teal-soft);}
+  .stamp.danger{color:var(--danger);border-color:var(--danger);background:var(--danger-soft);transform:rotate(-2deg);}
+  .stamp.warning{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+  .stamp.edit{color:var(--edit);border-color:var(--edit);background:var(--edit-soft);}
+  .rec-item{padding:9px 0;border-bottom:1px solid var(--line);}
+  .rec-item:last-child{border-bottom:none;}
+  .rec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px;}
+  .rec-title{font-weight:700;font-size:13px;}
+  .rec-meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.5;}
+  .rec-actions{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;}
+  .firma-box{background:var(--paper);border:1.5px dashed var(--line);border-radius:7px;overflow:hidden;touch-action:none;}
+  #firma-canvas{display:block;width:100%;height:110px;cursor:crosshair;}
+  .cat-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);}
+  .cat-item:last-child{border-bottom:none;}
+  .subnav{display:flex;gap:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px;flex-wrap:wrap;}
+  .subnav button{flex:1;min-width:70px;padding:8px 5px;background:var(--paper-raised);border:none;border-right:1px solid var(--line);font-weight:600;font-size:11px;color:var(--ink-soft);cursor:pointer;}
+  .subnav button:last-child{border-right:none;}
+  .subnav button.active{background:var(--amber-soft);color:var(--paprika-dark);}
+  .mod-icon{font-size:20px;margin-right:6px;}
+  .progress-bar{background:var(--line);border-radius:999px;height:7px;margin:6px 0;}
+  .progress-bar .fill{background:var(--paprika);border-radius:999px;height:7px;transition:width .3s;}
+  .home-alert{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:7px;margin-bottom:5px;font-size:12.5px;}
+  .home-alert.danger{background:var(--danger-soft);border-left:3px solid var(--danger);}
+  .home-alert.ok{background:var(--teal-soft);border-left:3px solid var(--teal);}
+
+  #loginOverlay{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px;}
+  #loginOverlay .lg-card{background:var(--paper-raised);border-radius:14px;padding:26px 22px;width:100%;max-width:380px;border-top:4px solid var(--paprika);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+  #loginOverlay .lg-eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px;}
+  #loginOverlay h2{font-size:20px;color:var(--ink);margin-bottom:4px;}
+  #loginOverlay .lg-sub{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.45;}
+  #loginOverlay label{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px;}
+  #loginOverlay input{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter';}
+  #loginOverlay input:focus{outline:none;border-color:var(--paprika);}
+  #loginOverlay .lg-btn{width:100%;margin-top:18px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:var(--paprika);color:#fff;cursor:pointer;font-family:'Inter';}
+  #loginOverlay .lg-btn:disabled{opacity:.6;cursor:wait;}
+  #loginOverlay .lg-link{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--paprika-dark);cursor:pointer;background:none;border:none;width:100%;font-family:'Inter';}
+  #loginOverlay .lg-msg{margin-top:12px;font-size:12.5px;min-height:16px;line-height:1.4;}
+  #loginOverlay .lg-msg.err{color:#B3261E;} #loginOverlay .lg-msg.ok{color:var(--teal);}
+  #loginOverlay .lg-legal{margin-top:16px;padding-top:12px;border-top:1px solid #EFE6D6;font-size:10.5px;color:var(--ink-soft);line-height:1.45;}
+  #loginOverlay .lg-wait{text-align:center;color:var(--ink-soft);font-size:13px;padding:10px 0;}
+  #userbar{display:none;margin-top:8px;font-family:'JetBrains Mono';font-size:10px;color:#CBBFAE;align-items:center;gap:10px;flex-wrap:wrap;}
+  #userbar button{font-family:'JetBrains Mono';font-size:10px;background:transparent;color:var(--paprika);border:1px solid var(--paprika);border-radius:999px;padding:3px 10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="lg-card">
+    <div class="lg-eyebrow">Acceso restringido</div>
+    <h2>CARLO'S FRY</h2>
+    <div class="lg-sub">Sistema de Inspecciones y Seguimiento. Ingresa con tu cuenta autorizada.</div>
+    <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-form" style="display:none">
+      <label for="lg-email">Correo</label>
+      <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
+      <label for="lg-pass">Contraseña</label>
+      <input id="lg-pass" type="password" autocomplete="current-password">
+      <button id="lg-btn" class="lg-btn" type="button">Ingresar</button>
+      <button id="lg-reset" class="lg-link" type="button">¿Olvidaste tu contraseña?</button>
+      <div id="lg-msg" class="lg-msg"></div>
+      <div class="lg-legal">Información de uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012. Cada acceso y cambio queda registrado en la bitácora.</div>
+    </div>
+  </div>
+</div>
+<header>
+  <div class="ey">Sistema de Inspecciones y Seguimiento <a href="./" style="color:#CBBFAE;text-decoration:none;margin-left:10px">← Portal</a></div>
+  <h1>CARLO'S FRY — INSPECCIONES</h1>
+  <div id="userbar"><span id="ub-email"></span><button id="ub-out" type="button">Cerrar sesión</button></div>
+  <div class="sub">Temperatura · Humedad · Limpieza · Desinfección · Firma digital</div>
+</header>
+<nav class="tabs" id="tabNav">
+  <button data-tab="inicio" class="active">Inicio</button>
+  <button data-tab="tempGeneral">🌡 T/H General</button>
+  <button data-tab="tempControlada">❄️ T/H Controlada</button>
+  <button data-tab="tempEquipos">⚙️ T. Equipos</button>
+  <button data-tab="limpAreas">🧼 Áreas</button>
+  <button data-tab="limpEquipos">🔧 Equipos</button>
+  <button data-tab="limpInstrumentos">🔪 Instrumentos</button>
+  <button data-tab="limpNoComunes">🏭 No Comunes</button>
+</nav>
+<main id="app"></main>
+<div id="printArea"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STORAGE — cada módulo tiene su bloque propio
+// ═══════════════════════════════════════════════
+const PREF = 'insp-fry-';
+const BLOQUES = {
+  tempGeneral:     ['puntosTG','registrosTG'],
+  tempControlada:  ['puntosTC','registrosTC'],
+  tempEquipos:     ['equiposTEQ','registrosTEQ'],
+  limpAreas:       ['areasLA','registrosLA'],
+  limpEquipos:     ['equiposLE','registrosLE'],
+  limpInstrumentos:['instrumentosLI','registrosLI'],
+  limpNoComunes:   ['areasLNC','registrosLNC'],
+  config:          ['config','bitacora'],
+};
+
+const uid  = ()=>'i'+Date.now()+Math.floor(Math.random()*9999);
+const hoy  = ()=>new Date().toISOString().slice(0,10);
+const hora = ()=>{ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const mesActual = ()=>new Date().toISOString().slice(0,7);
+const esc  = s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+// ── Nube (Firebase) con respaldo local ──
+// Catálogos y configuración: 1 documento por bloque. Registros y bitácora: 1 documento por registro
+// (Firestore limita cada documento a 1 MB). La firma va aparte y se descarga solo al abrir el registro.
+const COL = 'inspecciones';
+const REC = ['registrosTG','registrosTC','registrosTEQ','registrosLA','registrosLE','registrosLI','registrosLNC','bitacora'];
+const isRec = c => REC.indexOf(c) >= 0;
+const DIAS_CARGA = 400;           // se cargan los registros de los últimos ~13 meses
+let cargaOk = false;              // evita sobrescribir la nube si la carga inicial falló
+const synced = {};                // campo -> Map(id -> json guardado)
+const firmasOk = new Set();
+
+window.fbReady = new Promise(function(res){ window.__fbResolve = res; });
+setTimeout(function(){
+  if(!window.__fbAlive){ var o=document.getElementById('loginOverlay'); if(o) o.style.display='none'; window.__fbResolve(null); }
+}, 12000);
+
+function setSyncStatus(estado){
+  var el=document.getElementById('sync-status');
+  if(!el){
+    el=document.createElement('div'); el.id='sync-status';
+    el.style.cssText='position:fixed;bottom:14px;right:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:JetBrains Mono,monospace;z-index:9999;transition:opacity .4s;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none';
+    document.body.appendChild(el);
+  }
+  var cfg={
+    cargando:{bg:'#1A1512',c:'#FFF9F0',t:'⏳ Conectando…'},
+    guardando:{bg:'#B8860B',c:'#fff',t:'⏳ Guardando…'},
+    ok:{bg:'#1A6B4A',c:'#fff',t:'✓ Guardado en nube'},
+    local:{bg:'#B8860B',c:'#fff',t:'⚠ Sin nube: guardado solo en este equipo'},
+    error:{bg:'#B3261E',c:'#fff',t:'✗ Error al guardar'}
+  }[estado]||{bg:'#999',c:'#fff',t:estado};
+  el.style.background=cfg.bg; el.style.color=cfg.c; el.textContent=cfg.t; el.style.opacity='1';
+  if(estado==='ok') setTimeout(function(){ el.style.opacity='0'; },2500);
+}
+
+function serial(r){ const {firma,...rest}=r; rest.tieneFirma=!!(firma||r.tieneFirma); return JSON.stringify(rest); }
+
+async function commit(fb,ops){
+  for(let i=0;i<ops.length;i+=400){
+    const wb=fb.writeBatch(fb.db);
+    ops.slice(i,i+400).forEach(o=>{ if(o.t==='set') wb.set(o.ref,o.data); else wb.delete(o.ref); });
+    await wb.commit();
+  }
+}
+
+async function syncRecords(fb,campo){
+  const col='insp_'+campo;
+  const prev=synced[campo]||(synced[campo]=new Map());
+  const now=new Map(); const ops=[];
+  for(const r of state[campo]){
+    if(!r||!r.id) continue;
+    const js=serial(r); now.set(r.id,js);
+    if(prev.get(r.id)!==js) ops.push({t:'set',ref:fb.doc(fb.db,col,r.id),data:JSON.parse(js)});
+    if(r.firma && !firmasOk.has(r.id)) ops.push({t:'set',ref:fb.doc(fb.db,'insp_firmas',r.id),data:{data:r.firma},firmaId:r.id});
+  }
+  prev.forEach((js,id)=>{
+    if(!now.has(id)){
+      ops.push({t:'del',ref:fb.doc(fb.db,col,id)});
+      if(js.indexOf('"tieneFirma":true')>=0) ops.push({t:'del',ref:fb.doc(fb.db,'insp_firmas',id)});
+    }
+  });
+  await commit(fb,ops);
+  synced[campo]=now;
+  ops.forEach(o=>{ if(o.firmaId) firmasOk.add(o.firmaId); });
+}
+
+async function saveCloud(fb,nombre,campos){
+  const cat={}; campos.filter(c=>!isRec(c)).forEach(c=>{ cat[c]=state[c]; });
+  if(Object.keys(cat).length) await fb.setDoc(fb.doc(fb.db,COL,nombre),JSON.parse(JSON.stringify(cat)));
+  for(const c of campos.filter(isRec)) await syncRecords(fb,c);
+  return 'nube';
+}
+function saveLocal(nombre,campos){
+  try{ const o={}; campos.forEach(c=>{ o[c]=state[c]; }); localStorage.setItem(PREF+nombre,JSON.stringify(o)); return 'local'; }
+  catch(e){ console.error('Respaldo local falló',e); return false; }
+}
+async function saveBloque(nombre){
+  const campos=BLOQUES[nombre]; if(!campos) return false;
+  const fb=await window.fbReady;
+  if(fb){
+    if(!cargaOk) return false;    // la carga inicial no terminó bien: no se sobrescribe la nube
+    try{ return await saveCloud(fb,nombre,campos); }
+    catch(e){ console.error('Error guardando en la nube',nombre,e); }
+  }
+  return saveLocal(nombre,campos);
+}
+async function guardar(...nombres){
+  setSyncStatus('guardando');
+  const res=await Promise.all(nombres.map(n=>saveBloque(n)));
+  if(res.some(r=>r===false)){ setSyncStatus('error'); alert('No se pudo guardar. Verifica tu conexión y recarga la página antes de continuar.'); }
+  else if(res.every(r=>r==='nube')) setSyncStatus('ok');
+  else setSyncStatus('local');
+}
+
+async function loadCloud(fb){
+  let hay=false;
+  const keys=Object.keys(BLOQUES);
+  const snaps=await Promise.all(keys.map(k=>fb.getDoc(fb.doc(fb.db,COL,k))));
+  keys.forEach((k,i)=>{
+    if(snaps[i].exists()){ hay=true; const p=snaps[i].data(); BLOQUES[k].forEach(c=>{ if(!isRec(c)&&p[c]!==undefined) state[c]=p[c]; }); }
+  });
+  const corte=new Date(Date.now()-DIAS_CARGA*864e5).toISOString().slice(0,10);
+  await Promise.all(REC.map(async c=>{
+    const col=fb.collection(fb.db,'insp_'+c);
+    const q=(c==='bitacora')?fb.query(col,fb.orderBy('ts','desc'),fb.limit(500)):fb.query(col,fb.where('fecha','>=',corte));
+    const sn=await fb.getDocs(q);
+    const arr=[]; sn.forEach(d=>arr.push(d.data()));
+    arr.sort((x,y)=>String(y.createdAt||y.ts||'').localeCompare(String(x.createdAt||x.ts||'')));
+    if(arr.length){ hay=true; state[c]=arr; }
+    synced[c]=new Map(arr.map(r=>[r.id,serial(r)]));
+  }));
+  return hay;
+}
+function loadLocal(){
+  let hay=false;
+  Object.keys(BLOQUES).forEach(k=>{
+    try{ const v=localStorage.getItem(PREF+k); if(v){ const p=JSON.parse(v); BLOQUES[k].forEach(c=>{ if(p[c]!==undefined) state[c]=p[c]; }); hay=true; } }catch(e){}
+  });
+  return hay;
+}
+async function wipeNube(){
+  const fb=await window.fbReady; if(!fb) return;
+  const cols=REC.filter(c=>c!=='bitacora').map(c=>'insp_'+c).concat(['insp_firmas']);
+  for(const col of cols){
+    const sn=await fb.getDocs(fb.collection(fb.db,col));
+    const ops=[]; sn.forEach(d=>ops.push({t:'del',ref:d.ref}));
+    await commit(fb,ops);
+  }
+  REC.filter(c=>c!=='bitacora').forEach(c=>{ synced[c]=new Map(); });
+  firmasOk.clear();
+}
+async function cargarFirma(reg){
+  try{
+    const fb=await window.fbReady; if(!fb) return;
+    const sn=await fb.getDoc(fb.doc(fb.db,'insp_firmas',reg.id));
+    if(sn.exists()){ reg.firma=sn.data().data; firmasOk.add(reg.id); }
+    const el=document.getElementById('firma-lazy');
+    if(el&&verRegistroId===reg.id) el.innerHTML=reg.firma
+      ?'<img src="'+reg.firma+'" style="width:100%;height:110px;object-fit:contain">'
+      :'<div style="font-size:12px;color:var(--ink-soft);padding:8px">No se encontró la firma.</div>';
+  }catch(e){ console.warn('No se pudo cargar la firma',e); }
+}
+function lazyFirma(){
+  if(!verRegistroId) return;
+  for(const c of REC){
+    if(c==='bitacora') continue;
+    const r=state[c].find(x=>x.id===verRegistroId);
+    if(r){ if(!r.firma&&r.tieneFirma) cargarFirma(r); return; }
+  }
+}
+function log(accion,detalle){
+  state.bitacora.unshift({id:uid(),ts:new Date().toISOString(),usuario:window.__user||'',accion,detalle});
+  if(state.bitacora.length>500) state.bitacora.length=500;
+}
+
+// ═══════════════════════════════════════════════
+// SEMILLAS
+// ═══════════════════════════════════════════════
+const S_TG = ['Área de Cocina','Área de Preparación Fría','Cuarto de Almacén Seco','Área de Comedor','Zona de Lavado de Utensilios'];
+const S_TC = ['Nevera de Carnes','Nevera de Lácteos y Salsas','Nevera de Bebidas','Congelador Principal','Cuarto Frío (si aplica)'];
+const S_TEQ= ['Freidora 1','Freidora 2','Plancha/Parrilla','Horno Convección','Baño María','Marmita','Arrocera'];
+const S_LA = ['Cocina General','Área de Preparación','Comedor','Baño Empleados','Baño Clientes','Zona de Lavado','Pasillo de Servicio'];
+const S_LE = ['Freidoras','Plancha / Parrilla','Horno','Licuadoras / Procesadores','Refrigeradores','Congeladores','Campana extractora','Lavaplatos industrial'];
+const S_LI = ['Cuchillos (juego)','Tablas de corte','Coladores y cedazos','Espátulas y palas','Pinzas','Cucharones','Termómetros','Recipientes GN'];
+const S_LNC= ['Zona de cargue y descargue','Cuarto de residuos sólidos','Zona de reciclaje','Área exterior (fachada)','Bodega de insumos de limpieza','Zona de empleados (vestier)'];
+
+const CONFIG_DEFAULT = { adminPin:'1234', colaboradores:['Carlos Eduardo Pérez Caicedo','Liliana Caicedo Burbano','Parrillero','Auxiliar Cocina','Cajero'] };
+
+// ═══════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════
+let state = {
+  puntosTG:  S_TG.map((n,i)=>({id:'tg'+i,nombre:n,rangoMinTemp:-5,rangoMaxTemp:30,rangoMinHum:30,rangoMaxHum:80})),
+  registrosTG:[],
+  puntosTC:  S_TC.map((n,i)=>({id:'tc'+i,nombre:n,rangoMinTemp:-25,rangoMaxTemp:8,rangoMinHum:30,rangoMaxHum:75})),
+  registrosTC:[],
+  equiposTEQ:S_TEQ.map((n,i)=>({id:'eq'+i,nombre:n,rangoMinTemp:60,rangoMaxTemp:200})),
+  registrosTEQ:[],
+  areasLA:   S_LA.map((n,i)=>({id:'la'+i,nombre:n})),
+  registrosLA:[],
+  equiposLE: S_LE.map((n,i)=>({id:'le'+i,nombre:n})),
+  registrosLE:[],
+  instrumentosLI:S_LI.map((n,i)=>({id:'li'+i,nombre:n})),
+  registrosLI:[],
+  areasLNC:  S_LNC.map((n,i)=>({id:'lnc'+i,nombre:n})),
+  registrosLNC:[],
+  config:    {...CONFIG_DEFAULT},
+  bitacora:  [],
+};
+
+// Estado UI
+var activeTab = 'inicio';
+var subTab    = {};   // {tempGeneral:'registros'|'catalogo', ...}
+var formData  = null; // draft del formulario activo
+var firmaDibujada = false;
+var verRegistroId = null;
+
+function normDocs(){
+  ['puntosTG','puntosTC','equiposTEQ','areasLA','equiposLE','instrumentosLI','areasLNC'].forEach(k=>{
+    if(!Array.isArray(state[k])||!state[k].length){
+      const map={puntosTG:S_TG.map((n,i)=>({id:'tg'+i,nombre:n,rangoMinTemp:-5,rangoMaxTemp:30,rangoMinHum:30,rangoMaxHum:80})),
+                 puntosTC:S_TC.map((n,i)=>({id:'tc'+i,nombre:n,rangoMinTemp:-25,rangoMaxTemp:8,rangoMinHum:30,rangoMaxHum:75})),
+                 equiposTEQ:S_TEQ.map((n,i)=>({id:'eq'+i,nombre:n,rangoMinTemp:60,rangoMaxTemp:200})),
+                 areasLA:S_LA.map((n,i)=>({id:'la'+i,nombre:n})),
+                 equiposLE:S_LE.map((n,i)=>({id:'le'+i,nombre:n})),
+                 instrumentosLI:S_LI.map((n,i)=>({id:'li'+i,nombre:n})),
+                 areasLNC:S_LNC.map((n,i)=>({id:'lnc'+i,nombre:n}))};
+      state[k]=map[k];
+    }
+  });
+  ['registrosTG','registrosTC','registrosTEQ','registrosLA','registrosLE','registrosLI','registrosLNC','bitacora'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+  if(!state.config||!state.config.adminPin) state.config={...CONFIG_DEFAULT};
+}
+
+async function loadData(){
+  normDocs(); render();
+  setSyncStatus('cargando');
+  try{
+    const fb=await window.fbReady;
+    const hay=fb?await loadCloud(fb):loadLocal();
+    if(fb) cargaOk=true;
+    if(hay){ normDocs(); render(); }
+    else { await Promise.all(Object.keys(BLOQUES).map(n=>saveBloque(n))); }
+    setSyncStatus(fb?'ok':'local');
+  }catch(e){ console.warn('Error cargando datos',e); setSyncStatus('error'); }
+}
+
+// ═══════════════════════════════════════════════
+// FIRMA DIGITAL — exactamente como en el SIG
+// ═══════════════════════════════════════════════
+function setupFirmaCanvas(){
+  const canvas=document.getElementById('firma-canvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=260; canvas.height=110;
+  ctx.lineWidth=2; ctx.lineCap='round'; ctx.strokeStyle='#1A1512';
+  let drawing=false;
+  function pos(e){ const r=canvas.getBoundingClientRect(); const p=e.touches?e.touches[0]:e; return {x:(p.clientX-r.left)*(canvas.width/r.width),y:(p.clientY-r.top)*(canvas.height/r.height)}; }
+  function start(e){ drawing=true; firmaDibujada=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault(); }
+  function move(e){ if(!drawing) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+  function end(){ drawing=false; }
+  canvas.onmousedown=start; canvas.onmousemove=move; canvas.onmouseup=end; canvas.onmouseleave=end;
+  canvas.ontouchstart=start; canvas.ontouchmove=move; canvas.ontouchend=end;
+  const cl=document.getElementById('firma-limpiar');
+  if(cl) cl.onclick=()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); firmaDibujada=false; };
+}
+
+function firmaWidget(){
+  return `<div class="firma-box" style="margin-top:4px"><canvas id="firma-canvas"></canvas></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+    <span style="font-size:11px;color:var(--ink-soft)">Firma digital del ejecutor</span>
+    <button class="btn sec" id="firma-limpiar" type="button" style="padding:3px 8px;font-size:11px">Limpiar</button>
+  </div>`;
+}
+
+function getFirmaBase64(){
+  const c=document.getElementById('firma-canvas');
+  if(!c||!firmaDibujada) return '';
+  return c.toDataURL('image/png');
+}
+
+// ═══════════════════════════════════════════════
+// RENDER PRINCIPAL
+// ═══════════════════════════════════════════════
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  const app=document.getElementById('app');
+  try{
+    if(formData) { app.innerHTML=renderForm(); setTimeout(()=>{ setupFirmaCanvas(); wireForm(); },50); }
+    else if(activeTab==='inicio') app.innerHTML=renderInicio();
+    else app.innerHTML=renderModulo(activeTab);
+    if(!formData) wireStatic();
+  }catch(err){
+    app.innerHTML=`<div class="warn-box" style="border-color:var(--danger);color:var(--danger)">Error: ${esc(err.message)}</div><button class="btn full" onclick="formData=null;render()">Volver</button>`;
+    console.error(err);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// CONFIGURACIÓN DE MÓDULOS
+// ═══════════════════════════════════════════════
+const MODULOS = {
+  tempGeneral:     { icon:'🌡',  titulo:'Temperatura y Humedad — Áreas Generales',   itemsKey:'puntosTG',    registrosKey:'registrosTG',    bloqueKey:'tempGeneral',    tipo:'thAmbiental' },
+  tempControlada:  { icon:'❄️', titulo:'Temperatura y Humedad — Áreas Controladas',  itemsKey:'puntosTC',    registrosKey:'registrosTC',    bloqueKey:'tempControlada', tipo:'thAmbiental' },
+  tempEquipos:     { icon:'⚙️', titulo:'Temperatura de Equipos',                    itemsKey:'equiposTEQ',  registrosKey:'registrosTEQ',   bloqueKey:'tempEquipos',    tipo:'tempEquipo'  },
+  limpAreas:       { icon:'🧼',  titulo:'Limpieza y Desinfección — Áreas',            itemsKey:'areasLA',     registrosKey:'registrosLA',    bloqueKey:'limpAreas',      tipo:'limpieza'    },
+  limpEquipos:     { icon:'🔧',  titulo:'Limpieza — Equipos',                        itemsKey:'equiposLE',   registrosKey:'registrosLE',    bloqueKey:'limpEquipos',    tipo:'limpieza'    },
+  limpInstrumentos:{ icon:'🔪',  titulo:'Limpieza — Instrumentos',                   itemsKey:'instrumentosLI',registrosKey:'registrosLI',  bloqueKey:'limpInstrumentos',tipo:'limpieza'   },
+  limpNoComunes:   { icon:'🏭',  titulo:'Limpieza — Áreas No Comunes',               itemsKey:'areasLNC',    registrosKey:'registrosLNC',   bloqueKey:'limpNoComunes',  tipo:'limpieza'    },
+};
+
+// ═══════════════════════════════════════════════
+// INICIO — DASHBOARD
+// ═══════════════════════════════════════════════
+function renderInicio(){
+  const h=hoy();
+  let alertas=[];
+  Object.entries(MODULOS).forEach(([tab,mod])=>{
+    const regsHoy=state[mod.registrosKey].filter(r=>r.fecha===h);
+    const noConformes=regsHoy.filter(r=>r.cumple===false||r.cumple==='false');
+    if(noConformes.length) alertas.push({cls:'danger',msg:`${mod.icon} ${noConformes.length} lectura(s) NO conforme(s) hoy en ${mod.titulo.split('—')[0].trim()}`,tab});
+  });
+  if(!alertas.length) alertas.push({cls:'ok',msg:'✅ Sin lecturas no conformes hoy — todo en orden'});
+
+  const tarjetas=Object.entries(MODULOS).map(([tab,mod])=>{
+    const regsHoy=state[mod.registrosKey].filter(r=>r.fecha===h);
+    const mes=state[mod.registrosKey].filter(r=>r.fecha&&r.fecha.startsWith(mesActual()));
+    const conformes=mes.filter(r=>r.cumple===true||r.cumple==='true').length;
+    const pct=mes.length?Math.round(conformes/mes.length*100):null;
+    return `<div class="card" style="cursor:pointer" data-goto-tab="${tab}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:13px;font-weight:700">${mod.icon} ${mod.titulo}</div>
+          <div style="font-size:11.5px;color:var(--ink-soft);margin-top:2px">${regsHoy.length} registro(s) hoy · ${mes.length} en el mes</div>
+        </div>
+        ${pct!==null?`<div style="font-family:'JetBrains Mono';font-weight:700;font-size:18px;color:${pct>=90?'var(--teal)':pct>=70?'var(--amber)':'var(--danger)'}">${pct}%</div>`:'<div style="color:var(--ink-soft);font-size:12px">Sin datos</div>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="card" style="border-left:3px solid var(--paprika)">
+      <h3 style="margin:0 0 8px;font-family:'Fraunces'">Estado del día — ${h}</h3>
+      ${alertas.map(a=>`<div class="home-alert ${a.cls}" ${a.tab?`data-goto-tab="${a.tab}"`:''} style="${a.tab?'cursor:pointer':''}">${esc(a.msg)}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn accent" id="btn-excel-mes">📊 Excel del mes (${mesActual()})</button>
+      <button class="btn sec" id="btn-reset">🔄 Reiniciar sistema</button>
+    </div>
+    ${tarjetas}`;
+}
+
+// ═══════════════════════════════════════════════
+// MÓDULO GENÉRICO
+// ═══════════════════════════════════════════════
+function renderModulo(tab){
+  const mod=MODULOS[tab]; if(!mod) return '<div class="empty">Módulo no encontrado.</div>';
+  const st=subTab[tab]||'registros';
+  if(st==='catalogo') return renderCatalogo(tab,mod);
+  return renderRegistros(tab,mod);
+}
+
+function renderRegistros(tab,mod){
+  const h=hoy(); const mes=mesActual();
+  const regs=state[mod.registrosKey].slice().sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const hoyRegs=regs.filter(r=>r.fecha===h);
+  const mesRegs=regs.filter(r=>(r.fecha||'').startsWith(mes));
+  const conf=mesRegs.filter(r=>r.cumple===true||r.cumple==='true').length;
+  const pct=mesRegs.length?Math.round(conf/mesRegs.length*100):null;
+
+  const rows=regs.slice(0,60).map(r=>{
+    const item=state[mod.itemsKey].find(it=>it.id===r.itemId);
+    const conforma=r.cumple===true||r.cumple==='true';
+    return `<div class="rec-item">
+      <div class="rec-top">
+        <div>
+          <div class="rec-title">${esc(item?item.nombre:r.itemNombre||'—')}</div>
+          <div class="rec-meta">${r.fecha} · ${r.hora} · ${esc(r.ejecutor||'—')}${renderValoresResumen(r,mod.tipo)}</div>
+          ${r.observaciones?`<div class="rec-meta">${esc(r.observaciones)}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">
+          <span class="stamp ${conforma?'ok':'danger'}">${conforma?'Conforme':'No conforme'}</span>
+          ${(r.firma||r.tieneFirma)?'<span style="font-size:10px;color:var(--teal)">✓ Firmado</span>':''}
+        </div>
+      </div>
+      <div class="rec-actions">
+        <button class="btn sec" data-ver-reg="${r.id}" data-tab="${tab}" style="padding:3px 8px;font-size:11px">Ver detalle</button>
+        <button class="btn danger" data-del-reg="${r.id}" data-tab="${tab}" style="padding:3px 8px;font-size:11px">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="subnav">
+      <button class="active" data-sub-tab="${tab}" data-sub-val="registros">Registros</button>
+      <button data-sub-tab="${tab}" data-sub-val="catalogo">Catálogo de ítems</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="n">${hoyRegs.length}</div><div class="l">Hoy</div></div>
+      <div class="stat"><div class="n">${mesRegs.length}</div><div class="l">Este mes</div></div>
+      ${pct!==null?`<div class="stat ${pct>=90?'ok':pct>=70?'warning':'danger'}"><div class="n">${pct}%</div><div class="l">Conformidad</div></div>`:''}
+    </div>
+    <button class="btn full accent" data-abrir-form="${tab}">+ Registrar nueva inspección</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin registros. Toca el botón para iniciar.</div>'}</div>`;
+}
+
+function renderValoresResumen(r,tipo){
+  if(tipo==='thAmbiental') return `<br>🌡 ${r.temperatura??'—'}°C · 💧 ${r.humedad??'—'}%`;
+  if(tipo==='tempEquipo') return `<br>🌡 ${r.temperatura??'—'}°C`;
+  if(tipo==='limpieza') return `<br>Actividad: ${esc(r.actividad||'—')} · Producto: ${esc(r.producto||'—')}`;
+  return '';
+}
+
+function renderCatalogo(tab,mod){
+  const items=state[mod.itemsKey];
+  const tieneRangos=mod.tipo==='thAmbiental'||mod.tipo==='tempEquipo';
+  const rows=items.map((it,i)=>`
+    <div class="cat-item">
+      <div>
+        <div style="font-weight:600;font-size:13px">${esc(it.nombre)}</div>
+        ${tieneRangos&&mod.tipo==='thAmbiental'?`<div style="font-size:11px;color:var(--ink-soft)">T: ${it.rangoMinTemp}°C — ${it.rangoMaxTemp}°C · H: ${it.rangoMinHum}% — ${it.rangoMaxHum}%</div>`:''}
+        ${tieneRangos&&mod.tipo==='tempEquipo'?`<div style="font-size:11px;color:var(--ink-soft)">Rango: ${it.rangoMinTemp}°C — ${it.rangoMaxTemp}°C</div>`:''}
+      </div>
+      <button class="btn danger" data-del-item="${i}" data-tab="${tab}" style="padding:3px 9px;font-size:11px">Quitar</button>
+    </div>`).join('');
+
+  return `
+    <div class="subnav">
+      <button data-sub-tab="${tab}" data-sub-val="registros">Registros</button>
+      <button class="active" data-sub-tab="${tab}" data-sub-val="catalogo">Catálogo de ítems</button>
+    </div>
+    <div class="info-box">Agrega o quita los puntos/equipos/áreas de este módulo. Los cambios aplican a los próximos registros.</div>
+    <div class="card">
+      ${rows||'<div class="empty">Sin ítems.</div>'}
+      <div style="margin-top:10px">
+        <label>Nombre del nuevo ítem</label>
+        <input id="nuevo-item-nombre" type="text" placeholder="Ej: Refrigerador 3">
+        ${tieneRangos&&mod.tipo==='thAmbiental'?`
+          <div class="field-row" style="margin-top:6px">
+            <div><label>T° Min (°C)</label><input id="ni-tmin" type="number" step="0.1" placeholder="-5"></div>
+            <div><label>T° Max (°C)</label><input id="ni-tmax" type="number" step="0.1" placeholder="8"></div>
+            <div><label>H% Min</label><input id="ni-hmin" type="number" step="1" placeholder="30"></div>
+            <div><label>H% Max</label><input id="ni-hmax" type="number" step="1" placeholder="80"></div>
+          </div>`:''
+        }
+        ${tieneRangos&&mod.tipo==='tempEquipo'?`
+          <div class="field-row" style="margin-top:6px">
+            <div><label>T° Min (°C)</label><input id="ni-tmin" type="number" step="0.1" placeholder="60"></div>
+            <div><label>T° Max (°C)</label><input id="ni-tmax" type="number" step="0.1" placeholder="200"></div>
+          </div>`:''
+        }
+        <button class="btn full" id="btn-add-item" data-tab="${tab}">+ Añadir ítem</button>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// FORMULARIO DE NUEVO REGISTRO
+// ═══════════════════════════════════════════════
+function renderForm(){
+  const mod=MODULOS[formData.tab];
+  const items=state[mod.itemsKey];
+  const itemOpts=items.map(it=>`<option value="${it.id}" ${formData.itemId===it.id?'selected':''}>${esc(it.nombre)}</option>`).join('');
+  const colabs=(state.config.colaboradores||[]).map(c=>`<option value="${esc(c)}" ${formData.ejecutor===c?'selected':''}>${esc(c)}</option>`).join('');
+
+  let camposEspecificos='';
+  if(mod.tipo==='thAmbiental'){
+    const it=items.find(x=>x.id===formData.itemId);
+    const cumple=(formData.temperatura!==''&&formData.humedad!==''&&it)?
+      (Number(formData.temperatura)>=it.rangoMinTemp&&Number(formData.temperatura)<=it.rangoMaxTemp&&
+       Number(formData.humedad)>=it.rangoMinHum&&Number(formData.humedad)<=it.rangoMaxHum):null;
+    camposEspecificos=`
+      <div class="field-row">
+        <div><label>Temperatura (°C)</label><input id="f-temperatura" type="number" step="0.1" value="${formData.temperatura}"></div>
+        <div><label>Humedad (%)</label><input id="f-humedad" type="number" step="1" value="${formData.humedad}"></div>
+      </div>
+      ${it?`<div class="info-box" style="margin:6px 0">Rango aceptable: T° ${it.rangoMinTemp}–${it.rangoMaxTemp}°C · H ${it.rangoMinHum}–${it.rangoMaxHum}%
+        ${cumple===true?'<br>✅ <strong>Dentro del rango</strong>':cumple===false?'<br>🔴 <strong>FUERA del rango</strong>':''}</div>`:''}
+      <label>¿Cumple con el rango establecido?</label>
+      <select id="f-cumple">
+        <option value="">Selecciona…</option>
+        <option value="true" ${formData.cumple==='true'||formData.cumple===true?'selected':''}>Sí — Conforme</option>
+        <option value="false" ${formData.cumple==='false'||formData.cumple===false?'selected':''}>No — Fuera de rango</option>
+      </select>`;
+  } else if(mod.tipo==='tempEquipo'){
+    const it=items.find(x=>x.id===formData.itemId);
+    const cumple=(formData.temperatura!==''&&it)?
+      (Number(formData.temperatura)>=it.rangoMinTemp&&Number(formData.temperatura)<=it.rangoMaxTemp):null;
+    camposEspecificos=`
+      <label>Temperatura del equipo (°C)</label>
+      <input id="f-temperatura" type="number" step="0.1" value="${formData.temperatura}">
+      ${it?`<div class="info-box" style="margin:6px 0">Rango aceptable: ${it.rangoMinTemp}–${it.rangoMaxTemp}°C
+        ${cumple===true?'<br>✅ <strong>Dentro del rango</strong>':cumple===false?'<br>🔴 <strong>FUERA del rango</strong>':''}</div>`:''}
+      <label>¿Cumple con el rango?</label>
+      <select id="f-cumple">
+        <option value="">Selecciona…</option>
+        <option value="true" ${formData.cumple==='true'||formData.cumple===true?'selected':''}>Sí — Conforme</option>
+        <option value="false" ${formData.cumple==='false'||formData.cumple===false?'selected':''}>No — Fuera de rango</option>
+      </select>`;
+  } else if(mod.tipo==='limpieza'){
+    camposEspecificos=`
+      <label>Actividad realizada</label>
+      <input id="f-actividad" type="text" value="${esc(formData.actividad||'')}" placeholder="Ej: Limpieza y desinfección profunda">
+      <div class="field-row">
+        <div><label>Producto utilizado</label><input id="f-producto" type="text" value="${esc(formData.producto||'')}" placeholder="Ej: Hipoclorito 200 ppm"></div>
+        <div><label>Concentración</label><input id="f-concentracion" type="text" value="${esc(formData.concentracion||'')}" placeholder="Ej: 200 ppm"></div>
+      </div>
+      <label>¿Conforme con el procedimiento?</label>
+      <select id="f-cumple">
+        <option value="">Selecciona…</option>
+        <option value="true" ${formData.cumple==='true'||formData.cumple===true?'selected':''}>Sí — Conforme</option>
+        <option value="false" ${formData.cumple==='false'||formData.cumple===false?'selected':''}>No — Con observaciones</option>
+      </select>`;
+  }
+
+  return `<div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span style="font-size:22px">${mod.icon}</span>
+      <h3 style="margin:0;font-size:14px">${esc(mod.titulo)}</h3>
+    </div>
+    <label>Punto / Área / Equipo</label>
+    <select id="f-item">${itemOpts}</select>
+    <div class="field-row">
+      <div><label>Fecha</label><input id="f-fecha" type="date" value="${formData.fecha}"></div>
+      <div><label>Hora</label><input id="f-hora" type="time" value="${formData.hora}"></div>
+    </div>
+    <label>Ejecutor</label>
+    <select id="f-ejecutor"><option value="">Selecciona o escribe…</option>${colabs}</select>
+    <label>O escribe el nombre del ejecutor</label>
+    <input id="f-ejecutor-libre" type="text" value="${esc(formData.ejecutorLibre||'')}" placeholder="Nombre libre (opcional)">
+    ${camposEspecificos}
+    <label>Observaciones</label>
+    <textarea id="f-observaciones" rows="2" placeholder="Novedades, condiciones especiales...">${esc(formData.observaciones||'')}</textarea>
+    <label>Firma digital del ejecutor</label>
+    ${firmaWidget()}
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Guardar registro</button>
+    </div>
+  </div>`;
+}
+
+function renderVerRegistro(regId, tab){
+  const mod=MODULOS[tab];
+  if(!mod) return '<div class="empty">Módulo no encontrado.</div>';
+  const reg=state[mod.registrosKey].find(r=>r.id===regId);
+  if(!reg){ verRegistroId=null; return renderModulo(tab); }
+  const item=state[mod.itemsKey].find(it=>it.id===reg.itemId);
+  const conforma=reg.cumple===true||reg.cumple==='true';
+  return `
+    <button class="btn sec" onclick="verRegistroId=null;render()" style="margin-bottom:10px">← Volver</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-size:15px;font-weight:700">${esc(item?item.nombre:reg.itemNombre||'—')}</div>
+          <div style="font-size:12px;color:var(--ink-soft)">${mod.titulo}</div>
+        </div>
+        <span class="stamp ${conforma?'ok':'danger'}">${conforma?'Conforme':'No conforme'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;margin-bottom:10px">
+        <div><strong>Fecha:</strong> ${reg.fecha}</div>
+        <div><strong>Hora:</strong> ${reg.hora}</div>
+        <div><strong>Ejecutor:</strong> ${esc(reg.ejecutor||'—')}</div>
+        ${reg.temperatura!==undefined?`<div><strong>Temperatura:</strong> ${reg.temperatura}°C</div>`:''}
+        ${reg.humedad!==undefined?`<div><strong>Humedad:</strong> ${reg.humedad}%</div>`:''}
+        ${reg.actividad?`<div style="grid-column:1/-1"><strong>Actividad:</strong> ${esc(reg.actividad)}</div>`:''}
+        ${reg.producto?`<div><strong>Producto:</strong> ${esc(reg.producto)}</div>`:''}
+        ${reg.concentracion?`<div><strong>Concentración:</strong> ${esc(reg.concentracion)}</div>`:''}
+        ${reg.observaciones?`<div style="grid-column:1/-1"><strong>Observaciones:</strong> ${esc(reg.observaciones)}</div>`:''}
+      </div>
+      ${(reg.firma||reg.tieneFirma)?`<div><label>Firma digital</label><div id="firma-lazy" style="background:var(--paper);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:4px;min-height:36px">${reg.firma?`<img src="${reg.firma}" style="width:100%;height:110px;object-fit:contain">`:'<div style="font-size:12px;color:var(--ink-soft);padding:8px">Cargando firma…</div>'}</div></div>`:'<div style="font-size:12px;color:var(--ink-soft)">Sin firma digital registrada.</div>'}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// WIRE FORM — manejadores del formulario
+// ═══════════════════════════════════════════════
+function wireForm(){
+  const mod=MODULOS[formData.tab];
+
+  document.getElementById('f-item').onchange=e=>{ formData.itemId=e.target.value; render(); setTimeout(setupFirmaCanvas,50); };
+  document.getElementById('f-fecha').onchange=e=>formData.fecha=e.target.value;
+  document.getElementById('f-hora').onchange=e=>formData.hora=e.target.value;
+  document.getElementById('f-ejecutor').onchange=e=>formData.ejecutor=e.target.value;
+  document.getElementById('f-ejecutor-libre').oninput=e=>formData.ejecutorLibre=e.target.value;
+  document.getElementById('f-observaciones').oninput=e=>formData.observaciones=e.target.value;
+
+  const fCumple=document.getElementById('f-cumple');
+  if(fCumple) fCumple.onchange=e=>formData.cumple=e.target.value;
+
+  if(mod.tipo==='thAmbiental'){
+    document.getElementById('f-temperatura').oninput=e=>{ formData.temperatura=e.target.value; };
+    document.getElementById('f-humedad').oninput=e=>{ formData.humedad=e.target.value; };
+  } else if(mod.tipo==='tempEquipo'){
+    document.getElementById('f-temperatura').oninput=e=>{ formData.temperatura=e.target.value; };
+  } else if(mod.tipo==='limpieza'){
+    document.getElementById('f-actividad').oninput=e=>formData.actividad=e.target.value;
+    document.getElementById('f-producto').oninput=e=>formData.producto=e.target.value;
+    document.getElementById('f-concentracion').oninput=e=>formData.concentracion=e.target.value;
+  }
+
+  document.getElementById('f-cancelar').onclick=()=>{ formData=null; firmaDibujada=false; render(); };
+
+  document.getElementById('f-guardar').onclick=async()=>{
+    if(!formData.itemId){ alert('Selecciona el ítem a inspeccionar.'); return; }
+    if(formData.cumple===''||formData.cumple===undefined){ alert('Indica si cumple o no.'); return; }
+    const ejecutorFinal=formData.ejecutorLibre||formData.ejecutor||'';
+    if(!ejecutorFinal){ alert('Indica el nombre del ejecutor.'); return; }
+
+    const item=state[mod.itemsKey].find(it=>it.id===formData.itemId);
+    const reg={
+      id:uid(), itemId:formData.itemId, itemNombre:item?item.nombre:'',
+      fecha:formData.fecha, hora:formData.hora,
+      ejecutor:ejecutorFinal, observaciones:formData.observaciones||'',
+      cumple:formData.cumple==='true'||formData.cumple===true,
+      firma:getFirmaBase64(), createdAt:new Date().toISOString(), usuario:window.__user||'',
+    };
+    if(mod.tipo==='thAmbiental'){ reg.temperatura=formData.temperatura; reg.humedad=formData.humedad; }
+    if(mod.tipo==='tempEquipo') reg.temperatura=formData.temperatura;
+    if(mod.tipo==='limpieza'){ reg.actividad=formData.actividad||''; reg.producto=formData.producto||''; reg.concentracion=formData.concentracion||''; }
+
+    state[mod.registrosKey].unshift(reg);
+    log('Registro de inspección',`${mod.titulo} — ${item?item.nombre:''} — ${reg.fecha}`);
+    await guardar(mod.bloqueKey,'config');
+    formData=null; firmaDibujada=false; render();
+  };
+}
+
+// ═══════════════════════════════════════════════
+// WIRE STATIC — manejadores de vistas estáticas
+// ═══════════════════════════════════════════════
+function wireStatic(){
+  lazyFirma();
+  // Tabs principales
+  document.querySelectorAll('[data-tab]').forEach(b=>{
+    if(b.dataset.tab) b.onclick=()=>{ activeTab=b.dataset.tab; verRegistroId=null; render(); };
+  });
+  // Tarjetas del dashboard
+  document.querySelectorAll('[data-goto-tab]').forEach(el=>{
+    el.onclick=()=>{ activeTab=el.dataset.gotoTab; render(); };
+  });
+  // Sub-tabs
+  document.querySelectorAll('[data-sub-tab]').forEach(b=>{
+    b.onclick=()=>{ subTab[b.dataset.subTab]=b.dataset.subVal; render(); };
+  });
+  // Abrir formulario
+  document.querySelectorAll('[data-abrir-form]').forEach(b=>{
+    b.onclick=()=>{
+      const tab=b.dataset.abrirForm; const mod=MODULOS[tab];
+      firmaDibujada=false;
+      formData={ tab, itemId:state[mod.itemsKey][0]?.id||'', fecha:hoy(), hora:hora(),
+        ejecutor:'', ejecutorLibre:'', cumple:'', observaciones:'',
+        temperatura:'', humedad:'', actividad:'', producto:'', concentracion:'' };
+      render();
+    };
+  });
+  // Ver detalle de registro
+  document.querySelectorAll('[data-ver-reg]').forEach(b=>{
+    b.onclick=()=>{
+      const regId=b.dataset.verReg; const tab=b.dataset.tab;
+      verRegistroId=regId;
+      const mod=MODULOS[tab]; if(!mod) return;
+      document.getElementById('app').innerHTML=renderVerRegistro(regId,tab);
+      wireStatic();
+    };
+  });
+  // Eliminar registro
+  document.querySelectorAll('[data-del-reg]').forEach(b=>{
+    b.onclick=async()=>{
+      const tab=b.dataset.tab; const mod=MODULOS[tab]; if(!mod) return;
+      const reg=state[mod.registrosKey].find(r=>r.id===b.dataset.delReg);
+      if(!reg||!confirm('¿Eliminar este registro?')) return;
+      state[mod.registrosKey]=state[mod.registrosKey].filter(r=>r.id!==reg.id);
+      log('Registro eliminado',mod.titulo+' — '+reg.fecha);
+      await guardar(mod.bloqueKey,'config'); render();
+    };
+  });
+  // Eliminar ítem del catálogo
+  document.querySelectorAll('[data-del-item]').forEach(b=>{
+    b.onclick=async()=>{
+      const tab=b.dataset.tab; const mod=MODULOS[tab]; if(!mod) return;
+      const idx=+b.dataset.delItem;
+      const nombre=state[mod.itemsKey][idx]?.nombre||'';
+      if(!confirm(`¿Quitar "${nombre}" del catálogo?`)) return;
+      state[mod.itemsKey].splice(idx,1);
+      await guardar(mod.bloqueKey); render();
+    };
+  });
+  // Agregar ítem al catálogo
+  const btnAdd=document.getElementById('btn-add-item');
+  if(btnAdd) btnAdd.onclick=async()=>{
+    const tab=btnAdd.dataset.tab; const mod=MODULOS[tab]; if(!mod) return;
+    const nombre=(document.getElementById('nuevo-item-nombre')?.value||'').trim();
+    if(!nombre){ alert('Escribe el nombre del ítem.'); return; }
+    const newItem={id:uid(),nombre};
+    if(mod.tipo==='thAmbiental'){
+      newItem.rangoMinTemp=parseFloat(document.getElementById('ni-tmin')?.value)||0;
+      newItem.rangoMaxTemp=parseFloat(document.getElementById('ni-tmax')?.value)||30;
+      newItem.rangoMinHum=parseFloat(document.getElementById('ni-hmin')?.value)||30;
+      newItem.rangoMaxHum=parseFloat(document.getElementById('ni-hmax')?.value)||80;
+    } else if(mod.tipo==='tempEquipo'){
+      newItem.rangoMinTemp=parseFloat(document.getElementById('ni-tmin')?.value)||60;
+      newItem.rangoMaxTemp=parseFloat(document.getElementById('ni-tmax')?.value)||200;
+    }
+    state[mod.itemsKey].push(newItem);
+    log('Ítem agregado al catálogo',`${mod.titulo}: ${nombre}`);
+    await guardar(mod.bloqueKey); render();
+  };
+  // Excel
+  const btnExcel=document.getElementById('btn-excel-mes');
+  if(btnExcel) btnExcel.onclick=exportarExcelMes;
+  // Reiniciar
+  const btnReset=document.getElementById('btn-reset');
+  if(btnReset) btnReset.onclick=reiniciarSistema;
+}
+
+// ═══════════════════════════════════════════════
+// EXPORTAR EXCEL MENSUAL
+// ═══════════════════════════════════════════════
+function exportarExcelMes(){
+  if(typeof XLSX==='undefined'){ alert('Cargando generador de Excel... Espera 2 segundos e intenta de nuevo.'); return; }
+  const mes=mesActual();
+  const wb=XLSX.utils.book_new();
+
+  Object.entries(MODULOS).forEach(([tab,mod])=>{
+    const regs=state[mod.registrosKey].filter(r=>(r.fecha||'').startsWith(mes));
+    if(!regs.length) return;
+    const rows=regs.map(r=>{
+      const item=state[mod.itemsKey].find(it=>it.id===r.itemId);
+      const base={
+        'Fecha':r.fecha, 'Hora':r.hora,
+        'Ítem / Área':item?item.nombre:r.itemNombre||'',
+        'Ejecutor':r.ejecutor||'',
+        'Registrado por':r.usuario||'',
+        '¿Conforme?':(r.cumple===true||r.cumple==='true')?'✓ Sí':'✗ No',
+        'Observaciones':r.observaciones||'',
+        'Firma digital':(r.firma||r.tieneFirma)?'✓ Firmado digitalmente':'Sin firma',
+      };
+      if(mod.tipo==='thAmbiental'){ base['Temperatura (°C)']=r.temperatura||''; base['Humedad (%)']=r.humedad||''; }
+      if(mod.tipo==='tempEquipo') base['Temperatura (°C)']=r.temperatura||'';
+      if(mod.tipo==='limpieza'){ base['Actividad']=r.actividad||''; base['Producto']=r.producto||''; base['Concentración']=r.concentracion||''; }
+      return base;
+    });
+    const wsName=mod.titulo.replace(/[/\\?*[\]]/g,'').slice(0,31);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), wsName);
+  });
+
+  if(!wb.SheetNames.length){ alert(`No hay registros para el mes ${mes}.`); return; }
+  XLSX.writeFile(wb, `Inspecciones-CarlosFry-${mes}.xlsx`);
+  log('Excel mensual exportado', `Mes: ${mes}`);
+}
+
+// ═══════════════════════════════════════════════
+// REINICIO DEL SISTEMA CON PIN
+// ═══════════════════════════════════════════════
+async function reiniciarSistema(){
+  const pin=prompt('Ingresa el PIN de administrador para reiniciar el sistema:');
+  if(pin===null) return;
+  if(pin!==state.config.adminPin){ alert('PIN incorrecto. Acceso denegado.'); return; }
+  const queReinicio=confirm('⚠️ ATENCIÓN: Esta acción eliminará TODOS los registros de inspección del sistema. Los catálogos de ítems se conservarán.\n\n¿Confirmas el reinicio?');
+  if(!queReinicio) return;
+  try{ await wipeNube(); }catch(e){ alert('No se pudieron borrar todos los registros de la nube. Inténtalo de nuevo.'); return; }
+  // Limpiar solo registros, conservar catálogos
+  state.registrosTG=[]; state.registrosTC=[]; state.registrosTEQ=[];
+  state.registrosLA=[]; state.registrosLE=[]; state.registrosLI=[]; state.registrosLNC=[];
+  log('REINICIO DEL SISTEMA','PIN administrador autorizado — todos los registros eliminados');
+  await Promise.all(Object.keys(BLOQUES).map(n=>saveBloque(n)));
+  alert('Sistema reiniciado correctamente. Todos los registros han sido eliminados.');
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// INICIALIZACIÓN
+// ═══════════════════════════════════════════════
+loadData();
+</script>
+<script type="module">
+window.__fbAlive = true;
+const $ = id => document.getElementById(id);
+const overlay = $('loginOverlay');
+const ocultarOverlay = () => { overlay.style.display = 'none'; };
+const mostrarForm = () => {
+  overlay.style.display = 'flex';
+  $('lg-wait').style.display = 'none';
+  $('lg-form').style.display = 'block';
+  setTimeout(() => $('lg-email').focus(), 50);
+};
+const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
+const errorEs = c => ({
+  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  'auth/wrong-password': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/invalid-email': 'El correo no tiene un formato válido.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada. Contacta al administrador.',
+  'auth/operation-not-allowed': 'El acceso con correo no está activado en Firebase (Authentication → Método de acceso).',
+  'auth/operation-not-supported-in-this-environment': 'Este visor no permite iniciar sesión. Abre el archivo con Chrome.'
+}[c] || ('No fue posible iniciar sesión' + (c ? ' (' + c + ')' : '') + '. Inténtalo de nuevo.'));
+
+try {
+  const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const base = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [app, auth, fs] = await lim(Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]), 12000);
+
+  const a = app.initializeApp({
+    apiKey: "AIzaSyBPuvraFvFIQ3xstNgDr9mwqlOg9lQ5MR8",
+    authDomain: "sistema-integrado-c3fr.firebaseapp.com",
+    projectId: "sistema-integrado-c3fr",
+    storageBucket: "sistema-integrado-c3fr.firebasestorage.app",
+    messagingSenderId: "380123867256",
+    appId: "1:380123867256:web:04dfc1c91c32335469258d"
+  });
+  let au;
+  try {
+    au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+  } catch (e) { au = auth.getAuth(a); }
+  const db = fs.getFirestore(a);
+  let abierto = false, primera = false;
+  setTimeout(() => {
+    if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
+  }, 8000);
+
+  auth.onAuthStateChanged(au, user => {
+    primera = true;
+    if (user) {
+      window.__user = user.email || '';
+      $('ub-email').textContent = '👤 ' + window.__user;
+      $('userbar').style.display = 'flex';
+      ocultarOverlay();
+      if (!abierto) {
+        abierto = true;
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, collection: fs.collection, getDocs: fs.getDocs, query: fs.query, where: fs.where, orderBy: fs.orderBy, limit: fs.limit, writeBatch: fs.writeBatch });
+      }
+    } else {
+      if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
+      mostrarForm();
+    }
+  });
+
+  const entrar = async () => {
+    const email = $('lg-email').value.trim(), pass = $('lg-pass').value;
+    if (!email || !pass) { msg('Escribe tu correo y contraseña.', 'err'); return; }
+    $('lg-btn').disabled = true; msg('Verificando…');
+    try { await lim(auth.signInWithEmailAndPassword(au, email, pass), 15000); }
+    catch (e) { msg(e.message === 'timeout' ? 'El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.' : errorEs(e.code), 'err'); }
+    $('lg-btn').disabled = false;
+  };
+  $('lg-btn').onclick = entrar;
+  $('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('lg-reset').onclick = async () => {
+    const email = $('lg-email').value.trim();
+    if (!email) { msg('Escribe tu correo arriba y vuelve a tocar esta opción.', 'err'); return; }
+    try { await auth.sendPasswordResetEmail(au, email); msg('Si el correo está registrado, recibirás un enlace para restablecer la contraseña.', 'ok'); }
+    catch (e) { msg(errorEs(e.code), 'err'); }
+  };
+  $('ub-out').onclick = () => auth.signOut(au);
+
+} catch (e) {
+  console.error('Firebase no cargó:', e);
+  ocultarOverlay();
+  window.__fbResolve(null);   // modo local: la app sigue funcionando
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GD - CARLO'S FRY — Centro de Gestión Documental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF9F0; --paper-raised:#FFFFFF; --ink:#1A1512; --ink-soft:#5A5148;
+    --paprika:#F1660A; --paprika-dark:#C24E00;
+    --amber:#B8860B; --amber-soft:#FFF3CC;
+    --teal:#1A6B4A; --teal-soft:#E6F4EE;
+    --danger:#B3261E; --danger-soft:#FBE4E1;
+    --edit:#7A6A4F; --edit-soft:#F1EBDD;
+    --line:rgba(26,21,18,0.14);
+    /* Colores estándar documental Carlo's Fry */
+    --doc-amarillo:#FFD700; --doc-naranja:#F1660A; --doc-verde:#2E7D32;
+    --doc-gris:#9E9E9E; --doc-gris-light:#F5F5F5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh;}
+  header{background:var(--ink);color:var(--paper-raised);padding:14px 16px 10px;}
+  header .eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:2px;}
+  header h1{font-family:'Fraunces';font-size:18px;font-weight:700;line-height:1.1;}
+  header .sub{font-size:11px;color:rgba(255,255,255,0.6);margin-top:3px;}
+  nav.tabs{display:flex;overflow-x:auto;background:var(--ink);padding:0 8px;gap:2px;border-bottom:2px solid var(--paprika);}
+  nav.tabs button{flex-shrink:0;padding:9px 10px;border:none;background:none;color:rgba(255,255,255,0.6);font-weight:600;font-size:11.5px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px;}
+  nav.tabs button.active{color:var(--paprika);border-bottom-color:var(--paprika);}
+  #search-bar{padding:8px 16px;background:var(--paper);}
+  #search-bar input{width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper-raised);font-size:13px;}
+  #app{padding:14px 16px;max-width:640px;margin:0 auto;}
+  #printArea{display:none;}
+  @media print{body>*:not(#printArea){display:none!important;}#printArea{display:block!important;}}
+  .card{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;}
+  .stat-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:70px;background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;}
+  .stat .num{font-family:'JetBrains Mono';font-weight:700;font-size:20px;}
+  .stat .lbl{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.03em;margin-top:2px;}
+  .stat.ok .num{color:var(--teal);} .stat.warning .num{color:var(--amber);} .stat.danger .num{color:var(--danger);}
+  .btn{font-family:'Inter';font-weight:600;font-size:12.5px;padding:9px 14px;border-radius:7px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper-raised);cursor:pointer;}
+  .btn.secondary{background:none;color:var(--ink);}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .btn.accent{background:var(--paprika);border-color:var(--paprika);color:#fff;}
+  .btn.full{width:100%;padding:12px;font-size:14px;margin-top:8px;}
+  label{display:block;font-weight:600;font-size:11.5px;color:var(--ink-soft);margin:10px 0 4px;text-transform:uppercase;letter-spacing:0.04em;}
+  input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper-raised);font-size:13px;font-family:'Inter';color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--paprika);outline-offset:1px;}
+  textarea{resize:vertical;}
+  .field-row{display:flex;gap:8px;} .field-row>div{flex:1;}
+  .empty{text-align:center;color:var(--ink-soft);padding:20px;font-size:13px;}
+  .warn-box{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink);margin-bottom:12px;line-height:1.5;}
+  .info-box{background:var(--teal-soft);border:1px solid var(--teal);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink);margin-bottom:12px;line-height:1.5;}
+  .stamp{font-family:'JetBrains Mono';font-size:10px;font-weight:700;letter-spacing:0.03em;padding:3px 8px;border-radius:999px;border:1.5px dashed;white-space:nowrap;text-transform:uppercase;}
+  .stamp.ok{color:var(--teal);border-color:var(--teal);background:var(--teal-soft);}
+  .stamp.warning{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+  .stamp.danger{color:var(--danger);border-color:var(--danger);background:var(--danger-soft);transform:rotate(-2deg);}
+  .stamp.edit{color:var(--edit);border-color:var(--edit);background:var(--edit-soft);}
+  .subnav{display:flex;gap:0;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px;flex-wrap:wrap;}
+  .subnav button{flex:1;min-width:80px;padding:9px 6px;background:var(--paper-raised);border:none;border-right:1px solid var(--line);font-weight:600;font-size:11.5px;color:var(--ink-soft);cursor:pointer;}
+  .subnav button:last-child{border-right:none;}
+  .subnav button.active{background:var(--amber-soft);color:var(--paprika-dark);}
+  .doc-item{padding:10px 0;border-bottom:1px solid var(--line);}
+  .doc-item:last-child{border-bottom:none;}
+  .doc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .doc-title{font-weight:700;font-size:13.5px;}
+  .doc-meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.5;}
+  .doc-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .prov-radicado{font-family:'JetBrains Mono';font-weight:700;font-size:11px;color:var(--paprika-dark);}
+  .code-preview{font-family:'JetBrains Mono';font-weight:700;font-size:22px;text-align:center;padding:12px;background:var(--amber-soft);border-radius:8px;margin-bottom:14px;border:1.5px dashed var(--amber);}
+  .code-preview .sub{font-size:10px;font-weight:400;color:var(--ink-soft);font-family:'Inter';}
+  .section-editor{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;}
+  .section-editor h4{font-size:12px;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;color:var(--paprika-dark);margin-bottom:6px;}
+  .section-number{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper-raised);font-size:11px;font-weight:700;margin-right:6px;flex-shrink:0;}
+  .version-chip{background:var(--teal-soft);border:1px solid var(--teal);color:var(--teal);font-family:'JetBrains Mono';font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;}
+  .progress-bar{background:var(--line);border-radius:999px;height:8px;margin:8px 0;}
+  .progress-bar .fill{background:var(--teal);border-radius:999px;height:8px;transition:width 0.3s;}
+  .insp-item{padding:10px 0;border-bottom:1px solid var(--line);}
+  .insp-item:last-child{border-bottom:none;}
+  .insp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .cat-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);}
+  .cat-item:last-child{border-bottom:none;}
+  .cat-name{font-size:13px;}
+  .home-alert{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:12.5px;}
+  .home-alert.danger{background:var(--danger-soft);border-left:3px solid var(--danger);}
+  .home-alert.warning{background:var(--amber-soft);border-left:3px solid var(--amber);}
+  .home-alert.ok{background:var(--teal-soft);border-left:3px solid var(--teal);}
+  /* Print styles for document generation */
+  @media print{
+    body>*:not(#printArea){display:none!important;}
+    #printArea{display:block!important;font-family:Arial,sans-serif;font-size:11pt;color:#000;padding:0;}
+    .prt-header{width:100%;border-collapse:collapse;margin-bottom:16pt;}
+    .prt-header td,.prt-header th{border:1px solid #555;padding:5pt 7pt;font-size:10pt;}
+    .prt-logo-cell{width:15%;text-align:center;vertical-align:middle;background:#F1660A;color:#fff;font-weight:700;font-size:14pt;}
+    .prt-title-cell{width:55%;text-align:center;vertical-align:middle;}
+    .prt-title-main{font-size:14pt;font-weight:700;text-transform:uppercase;}
+    .prt-title-sub{font-size:11pt;font-weight:700;}
+    .prt-meta-cell{width:30%;font-size:9pt;}
+    .prt-meta-cell td{border:1px solid #555;padding:3pt 5pt;}
+    .prt-section{margin-bottom:12pt;}
+    .prt-section-title{font-size:12pt;font-weight:700;text-transform:uppercase;text-align:left;margin-bottom:6pt;border-bottom:1px solid #000;}
+    .prt-section-body{font-size:11pt;text-align:justify;line-height:1.4;white-space:pre-wrap;}
+    .prt-cambios,.prt-aprobacion{width:100%;border-collapse:collapse;margin-top:8pt;}
+    .prt-cambios th,.prt-aprobacion th{background:#F1660A;color:#fff;font-weight:700;border:1px solid #555;padding:5pt 7pt;font-size:10pt;}
+    .prt-cambios td,.prt-aprobacion td{border:1px solid #555;padding:5pt 7pt;font-size:10pt;min-height:24pt;}
+    .prt-cierre{font-size:10pt;font-style:italic;background:#FFF3CC;padding:8pt;border:1px solid #B8860B;margin:10pt 0;}
+  }
+
+  #loginOverlay{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px;}
+  #loginOverlay .lg-card{background:var(--paper-raised);border-radius:14px;padding:26px 22px;width:100%;max-width:380px;border-top:4px solid var(--paprika);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+  #loginOverlay .lg-eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px;}
+  #loginOverlay h2{font-size:20px;color:var(--ink);margin-bottom:4px;}
+  #loginOverlay .lg-sub{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.45;}
+  #loginOverlay label{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px;}
+  #loginOverlay input{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter';}
+  #loginOverlay input:focus{outline:none;border-color:var(--paprika);}
+  #loginOverlay .lg-btn{width:100%;margin-top:18px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:var(--paprika);color:#fff;cursor:pointer;font-family:'Inter';}
+  #loginOverlay .lg-btn:disabled{opacity:.6;cursor:wait;}
+  #loginOverlay .lg-link{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--paprika-dark);cursor:pointer;background:none;border:none;width:100%;font-family:'Inter';}
+  #loginOverlay .lg-msg{margin-top:12px;font-size:12.5px;min-height:16px;line-height:1.4;}
+  #loginOverlay .lg-msg.err{color:#B3261E;} #loginOverlay .lg-msg.ok{color:var(--teal);}
+  #loginOverlay .lg-legal{margin-top:16px;padding-top:12px;border-top:1px solid #EFE6D6;font-size:10.5px;color:var(--ink-soft);line-height:1.45;}
+  #loginOverlay .lg-wait{text-align:center;color:var(--ink-soft);font-size:13px;padding:10px 0;}
+  #userbar{display:none;margin-top:8px;font-family:'JetBrains Mono';font-size:10px;color:#CBBFAE;align-items:center;gap:10px;flex-wrap:wrap;}
+  #userbar button{font-family:'JetBrains Mono';font-size:10px;background:transparent;color:var(--paprika);border:1px solid var(--paprika);border-radius:999px;padding:3px 10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="lg-card">
+    <div class="lg-eyebrow">Acceso restringido</div>
+    <h2>CARLO'S FRY</h2>
+    <div class="lg-sub">Centro de Gestión Documental — SIG. Ingresa con tu cuenta autorizada.</div>
+    <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-form" style="display:none">
+      <label for="lg-email">Correo</label>
+      <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
+      <label for="lg-pass">Contraseña</label>
+      <input id="lg-pass" type="password" autocomplete="current-password">
+      <button id="lg-btn" class="lg-btn" type="button">Ingresar</button>
+      <button id="lg-reset" class="lg-link" type="button">¿Olvidaste tu contraseña?</button>
+      <div id="lg-msg" class="lg-msg"></div>
+      <div class="lg-legal">Información de uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012. Cada acceso y cambio queda registrado en la bitácora.</div>
+    </div>
+  </div>
+</div>
+<header>
+  <div class="eyebrow">Centro de Gestión Documental — SIG <a href="./" style="color:#CBBFAE;text-decoration:none;margin-left:10px">← Portal</a></div>
+  <h1>CARLO'S FRY — GESTIÓN DOCUMENTAL</h1>
+  <div id="userbar"><span id="ub-email"></span><button id="ub-out" type="button">Cerrar sesión</button></div>
+  <div class="sub">MC-SIG-001 · PL-SIG-001 · Centro de acopio documental de la empresa · Elaborado bajo estándar interno</div>
+</header>
+<nav class="tabs" id="tabNav">
+  <button data-tab="inicio" class="active">Inicio</button>
+  <button data-tab="registro">Registro</button>
+  <button data-tab="carpetas">Carpetas</button>
+  <button data-tab="crear">Crear Documento</button>
+  <button data-tab="catalogos">Catálogos</button>
+  <button data-tab="cumplimiento">Cumplimiento 2674</button>
+  <button data-tab="biblioteca">Biblioteca</button>
+</nav>
+<div id="search-bar"><input id="gd-search" type="text" placeholder="🔍 Buscar documento por código, título o tipo..."></div>
+<main id="app"></main>
+<div id="printArea"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ALMACENAMIENTO
+// ═══════════════════════════════════════════════════════
+const STORAGE_PREFIX = 'gd-fry-';
+const FB_COL = 'gestion-documental';
+const BLOQUES = {
+  registro:    ['documentos','tipos','procesos','estatus','observaciones','elaboradores'],
+  contenidos:  ['contenidosDocumento'],
+  cumplimiento:['cumplimiento'],
+  biblioteca:  ['biblioteca'],
+  bitacora:    ['bitacora'],
+};
+
+const uid = ()=>'gd'+Date.now()+Math.floor(Math.random()*1000);
+const todayStr = ()=>new Date().toISOString().slice(0,10);
+const escapeHtml = s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad3 = n=>String(n).padStart(3,'0');
+
+// ── Puente con Firebase (se resuelve desde el módulo al final) ──
+window.fbReady = new Promise(function(res){ window.__fbResolve = res; });
+setTimeout(function(){
+  if(!window.__fbAlive){ // el módulo de Firebase ni siquiera arrancó: modo local
+    var o=document.getElementById('loginOverlay'); if(o) o.style.display='none';
+    window.__fbResolve(null);
+  }
+}, 12000);
+
+function setSyncStatus(estado){
+  var el=document.getElementById('sync-status');
+  if(!el){
+    el=document.createElement('div'); el.id='sync-status';
+    el.style.cssText='position:fixed;bottom:14px;right:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:JetBrains Mono,monospace;z-index:9999;transition:opacity .4s;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none';
+    document.body.appendChild(el);
+  }
+  var cfg={
+    cargando:{bg:'#1A1512',c:'#FFF9F0',t:'⏳ Conectando…'},
+    guardando:{bg:'#B8860B',c:'#fff',t:'⏳ Guardando…'},
+    ok:{bg:'#1A6B4A',c:'#fff',t:'✓ Guardado en nube'},
+    local:{bg:'#B8860B',c:'#fff',t:'⚠ Sin nube: guardado solo en este equipo'},
+    error:{bg:'#B3261E',c:'#fff',t:'✗ Error al guardar'}
+  }[estado]||{bg:'#999',c:'#fff',t:estado};
+  el.style.background=cfg.bg; el.style.color=cfg.c; el.textContent=cfg.t; el.style.opacity='1';
+  if(estado==='ok') setTimeout(function(){ el.style.opacity='0'; },2500);
+}
+
+async function fbGet(nombre){
+  var fb=await window.fbReady;
+  if(fb){
+    try{ var s=await fb.getDoc(fb.doc(fb.db,FB_COL,nombre)); return {src:'nube',data:s.exists()?s.data():null}; }
+    catch(e){ console.warn('Firestore lectura falló',e); }
+  }
+  try{ var v=localStorage.getItem(STORAGE_PREFIX+nombre); return {src:'local',data:v?JSON.parse(v):null}; }
+  catch(e){ return {src:'local',data:null}; }
+}
+async function fbSet(nombre,payload){
+  var limpio=JSON.parse(JSON.stringify(payload));
+  var fb=await window.fbReady;
+  if(fb && !window.__cargaOk) return false;   // la carga inicial no terminó bien: no se sobrescribe la nube
+  if(fb){
+    try{ await fb.setDoc(fb.doc(fb.db,FB_COL,nombre),limpio); return 'nube'; }
+    catch(e){ console.error('Firestore escritura falló',e); }
+  }
+  try{ localStorage.setItem(STORAGE_PREFIX+nombre,JSON.stringify(limpio)); return 'local'; }
+  catch(e){ return false; }
+}
+
+async function saveGroup(nombre){
+  var campos=BLOQUES[nombre]; if(!campos) return false;
+  var payload={}; campos.forEach(function(c){ payload[c]=state[c]; });
+  return await fbSet(nombre,payload);
+}
+async function guardarConAviso(nombres){
+  if(typeof nombres==='string') nombres=[nombres];
+  if(!nombres.includes('bitacora')) nombres=[...nombres,'bitacora'];
+  setSyncStatus('guardando');
+  var res=await Promise.all(nombres.map(function(n){ return saveGroup(n); }));
+  if(res.some(function(r){ return r===false; })){ setSyncStatus('error'); alert('No se pudo guardar. Exporta a Excel para respaldar.'); }
+  else if(res.every(function(r){ return r==='nube'; })) setSyncStatus('ok');
+  else setSyncStatus('local');
+}
+function logChange(accion,detalle){
+  state.bitacora.unshift({id:uid(),ts:new Date().toISOString(),usuario:window.__user||'',accion,detalle});
+  if(state.bitacora.length>300) state.bitacora.length=300;
+}
+
+// ═══════════════════════════════════════════════════════
+// DATOS SEMILLA
+// ═══════════════════════════════════════════════════════
+const TIPOS_DOCUMENTO = ['MR','MC','PL','PR','GU','IN','CA','LC','PC','FT','RE','PG'];
+const NOMBRES_TIPOS = { MR:'Matriz de Registro',MC:'Manual de Calidad',PL:'Plantilla',PR:'Procedimiento',GU:'Guía',IN:'Instructivo',CA:'Caracterización',LC:'Lista de Chequeo',PC:'Plan de Calidad',FT:'Ficha Técnica',RE:'Registro',PG:'Política General' };
+const PROCESOS = ['SIG','SST','BPM','RH','COM','OPE','CAL','LOG','ADM','FIN','MKT'];
+const NOMBRES_PROCESOS = { SIG:'Sistema Integrado de Gestión',SST:'Seguridad y Salud en el Trabajo',BPM:'Buenas Prácticas de Manufactura',RH:'Recursos Humanos',COM:'Compras y Proveedores',OPE:'Operaciones',CAL:'Calidad',LOG:'Logística',ADM:'Administración',FIN:'Finanzas',MKT:'Mercadeo' };
+
+const SEED_TIPOS  = TIPOS_DOCUMENTO.map(t=>({ id:uid(), codigo:t, nombre:NOMBRES_TIPOS[t]||t }));
+const SEED_PROCESOS = PROCESOS.map(p=>({ id:uid(), codigo:p, nombre:NOMBRES_PROCESOS[p]||p }));
+const SEED_ESTATUS = ['Vigente','En revisión','Obsoleto','Pendiente aprobación'].map(s=>({ id:uid(), nombre:s }));
+const SEED_ELABORADORES = ['Carlos Eduardo Pérez Caicedo','Liliana Caicedo Burbano'].map(s=>({ id:uid(), nombre:s }));
+const SEED_CUMPLIMIENTO = [
+  {id:uid(),num:1,texto:'Instalaciones físicas',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:2,texto:'Instalaciones sanitarias',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:3,texto:'Personal manipulador de alimentos',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:4,texto:'Condiciones de saneamiento',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:5,texto:'Manejo de residuos sólidos',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:6,texto:'Limpieza y desinfección',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:7,texto:'Control de plagas',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:8,texto:'Abastecimiento de agua',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:9,texto:'Manejo y disposición de aguas residuales',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:10,texto:'Equipos y utensilios',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:11,texto:'Temperatura de almacenamiento',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:12,texto:'Condiciones de transporte',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:13,texto:'Documentación y registros',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:14,texto:'Capacitación del personal',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:15,texto:'Rotulado y etiquetado',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:16,texto:'Programa de higiene y saneamiento',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:17,texto:'Materias primas e insumos',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:18,texto:'Envases y empaques',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:19,texto:'Elaboración y proceso',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:20,texto:'Aseguramiento y control de calidad',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:21,texto:'Expendio de alimentos',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:22,texto:'Control microbiológico',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:23,texto:'Fichas técnicas de productos',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:24,texto:'Control de proveedores',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:25,texto:'Buenas prácticas de manufactura generales',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:26,texto:'Plan de muestreo',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:27,texto:'Trazabilidad del producto',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:28,texto:'Medición y seguimiento',estado:'Pendiente',evidencia:''},
+  {id:uid(),num:29,texto:'Acciones correctivas y preventivas',estado:'Pendiente',evidencia:''},
+];
+const SEED_BIBLIOTECA = [
+  {id:uid(),titulo:'Resolución 2674 de 2013',entidad:'Min. Salud',tipo:'Resolución',descripcion:'Requisitos sanitarios para la fabricación, procesamiento, preparación y expendio de alimentos',url:''},
+  {id:uid(),titulo:'Decreto 1072 de 2015',entidad:'Min. Trabajo',tipo:'Decreto',descripcion:'Decreto Único Reglamentario del Sector Trabajo — SG-SST',url:''},
+  {id:uid(),titulo:'Resolución 0312 de 2019',entidad:'Min. Trabajo',tipo:'Resolución',descripcion:'Estándares mínimos del Sistema de Gestión de Seguridad y Salud en el Trabajo',url:''},
+  {id:uid(),titulo:'ISO 9001:2015',entidad:'ISO',tipo:'Norma',descripcion:'Sistemas de Gestión de la Calidad — Requisitos',url:'https://www.iso.org/obp/ui/#iso:std:iso:9001:ed-5:v1:es'},
+  {id:uid(),titulo:'Ley 1480 de 2011',entidad:'Congreso',tipo:'Ley',descripcion:'Estatuto del Consumidor — Colombia',url:''},
+  {id:uid(),titulo:'Código Sustantivo del Trabajo',entidad:'Gobierno Nacional',tipo:'Código',descripcion:'CST — Marco laboral colombiano',url:''},
+];
+// Sección vacía de contenidos de documentos
+const SEED_CONTENIDOS_DOCUMENTO = [];
+
+// ═══════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════
+var state = {
+  documentos:[], tipos:[], procesos:[], estatus:[], observaciones:[], elaboradores:[],
+  contenidosDocumento:[],
+  cumplimiento:[], biblioteca:[], bitacora:[],
+};
+
+// Variables UI
+var activeTab = 'inicio';
+var busquedaGlobal = '';
+var docEditingId = null; var docDraft = null; var docNuevo = false;
+var cumplEditingId = null; var cumplEditDraft = null;
+var bibEditingId = null; var bibEditDraft = null; var bibNuevo = false;
+var creadorDoc = null; var creadorStep = 0;
+var verDocId = null;
+
+function normalizeDocs(){
+  if(!Array.isArray(state.documentos)) state.documentos=[];
+  if(!Array.isArray(state.tipos)||state.tipos.length===0) state.tipos=SEED_TIPOS.map(t=>({...t}));
+  if(!Array.isArray(state.procesos)||state.procesos.length===0) state.procesos=SEED_PROCESOS.map(p=>({...p}));
+  if(!Array.isArray(state.estatus)||state.estatus.length===0) state.estatus=SEED_ESTATUS.map(s=>({...s}));
+  if(!Array.isArray(state.elaboradores)||state.elaboradores.length===0) state.elaboradores=SEED_ELABORADORES.map(e=>({...e}));
+  if(!Array.isArray(state.observaciones)) state.observaciones=[];
+  if(!Array.isArray(state.contenidosDocumento)) state.contenidosDocumento=[];
+  if(!Array.isArray(state.cumplimiento)||state.cumplimiento.length===0) state.cumplimiento=SEED_CUMPLIMIENTO.map(c=>({...c}));
+  if(!Array.isArray(state.biblioteca)||state.biblioteca.length===0) state.biblioteca=SEED_BIBLIOTECA.map(b=>({...b}));
+  if(!Array.isArray(state.bitacora)) state.bitacora=[];
+  state.documentos.forEach(d=>{ if(!d.version) d.version='1.0'; if(!d.fechaVigencia) d.fechaVigencia=''; });
+}
+
+async function loadData(){
+  normalizeDocs(); render();          // la interfaz funciona de inmediato
+  setSyncStatus('cargando');
+  try{
+    var keys=Object.keys(BLOQUES);
+    var results=await Promise.all(keys.map(function(k){ return fbGet(k); }));
+    var fbx=await window.fbReady;
+    window.__cargaOk = !fbx || results.every(function(r){ return r.src==='nube'; });
+    var some=results.some(function(r){ return r.data; });
+    if(some){
+      keys.forEach(function(k,i){
+        var p=results[i].data;
+        if(p) BLOQUES[k].forEach(function(c){ if(p[c]!==undefined) state[c]=p[c]; });
+      });
+      normalizeDocs(); render();
+    } else {
+      await Promise.all(keys.map(function(n){ return saveGroup(n); }));
+    }
+    setSyncStatus(results.every(function(r){ return r.src==='nube'; })?'ok':'local');
+  }catch(e){ console.warn('Error cargando datos',e); setSyncStatus('error'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function getTipo(id){ return state.tipos.find(t=>t.id===id||t.codigo===id)||{codigo:id,nombre:id}; }
+function getProceso(id){ return state.procesos.find(p=>p.id===id||p.codigo===id)||{codigo:id,nombre:id}; }
+function getContenido(docId){ return state.contenidosDocumento.find(c=>c.docId===docId)||null; }
+
+function nextCodigo(tipoCodigo, procesoCodigo){
+  const prefijo = tipoCodigo+'-'+procesoCodigo+'-';
+  let max=0;
+  state.documentos.forEach(d=>{
+    if(d.codigo&&d.codigo.startsWith(prefijo)){
+      const n=parseInt(d.codigo.slice(prefijo.length),10); if(n>max) max=n;
+    }
+  });
+  return prefijo+pad3(max+1);
+}
+
+function getVigenciaStatus(doc){
+  if(!doc.fechaVigencia) return {cls:'edit',label:'Sin vigencia'};
+  const hoy=new Date(); const vig=new Date(doc.fechaVigencia+'T00:00:00');
+  const diff=Math.floor((vig-hoy)/86400000);
+  if(diff<0) return {cls:'danger',label:'Vencido'};
+  if(diff<=60) return {cls:'warning',label:diff+'d'};
+  return {cls:'ok',label:'Vigente'};
+}
+
+function siguienteVersion(versionActual){
+  const n=parseInt(String(versionActual||'1').split('.')[0])||1;
+  return (n+1)+'.0';
+}
+
+function notaDeCierre(elaborador, fecha, hora){
+  return `El presente documento fue redactado haciendo uso de las experiencias adquiridas durante el desarrollo operativo y/o productivo de las funciones internas llevadas a cabo por la organización Carlo´s Fry Fast Food Restaurant S.A.S. Este documento fue elaborado por ${elaborador||'___'} identificado(a) con el número de identidad ___ expedido en ___. La redacción previa se efectúa el día ${fecha||todayStr()} a las ${hora||'00:00'}h para su posterior revisión y aprobación por parte de la Gerencia General de la organización.`;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER PRINCIPAL
+// ═══════════════════════════════════════════════════════
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  const app=document.getElementById('app');
+  try{
+    if(verDocId){ app.innerHTML=renderVerDocumento(verDocId); }
+    else if(docNuevo||docEditingId){ app.innerHTML=renderDocForm(); }
+    else if(creadorDoc){ app.innerHTML=renderCreadorDocumento(); }
+    else if(bibNuevo||bibEditingId){ app.innerHTML=renderBibForm(); }
+    else if(cumplEditingId){ app.innerHTML=renderCumplItemForm(); }
+    else {
+      if(activeTab==='inicio') app.innerHTML=renderInicio();
+      else if(activeTab==='registro') app.innerHTML=renderRegistro();
+      else if(activeTab==='carpetas') app.innerHTML=renderCarpetas();
+      else if(activeTab==='crear') app.innerHTML=renderCrearPanel();
+      else if(activeTab==='catalogos') app.innerHTML=renderCatalogos();
+      else if(activeTab==='cumplimiento') app.innerHTML=renderCumplimiento();
+      else if(activeTab==='biblioteca') app.innerHTML=renderBiblioteca();
+    }
+    attachHandlers();
+  }catch(err){
+    console.error(err);
+    app.innerHTML=`<div class="warn-box" style="border-color:var(--danger);color:var(--danger)">Error: ${escapeHtml(err.message)}</div>
+    <button class="btn full" onclick="verDocId=null;docNuevo=false;docEditingId=null;creadorDoc=null;bibNuevo=false;bibEditingId=null;cumplEditingId=null;activeTab='inicio';render()">Volver al Inicio</button>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INICIO — DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderInicio(){
+  const hoy=todayStr();
+  const docs=state.documentos;
+  const vencidos=docs.filter(d=>getVigenciaStatus(d).cls==='danger');
+  const porVencer=docs.filter(d=>getVigenciaStatus(d).cls==='warning');
+  const conContenido=state.contenidosDocumento.length;
+  const cumple=state.cumplimiento.filter(c=>c.estado==='Cumple').length;
+  const pctCumpl=state.cumplimiento.length?Math.round(cumple/state.cumplimiento.length*100):0;
+
+  const alertasHtml=[
+    ...(vencidos.length?[{cls:'danger',msg:`${vencidos.length} documento(s) vencido(s): ${vencidos.slice(0,2).map(d=>d.codigo).join(', ')}${vencidos.length>2?'...':''}`}]:[]),
+    ...(porVencer.length?[{cls:'warning',msg:`${porVencer.length} documento(s) vence(n) en los próximos 60 días`}]:[]),
+    ...(pctCumpl<100?[{cls:'warning',msg:`Cumplimiento 2674: ${pctCumpl}% — ${state.cumplimiento.length-cumple} ítem(s) sin completar`}]:[]),
+    ...(!vencidos.length&&!porVencer.length&&pctCumpl===100?[{cls:'ok',msg:'Sin alertas documentales activas — todo en orden ✓'}]:[]),
+  ].map(a=>`<div class="home-alert ${a.cls}">${a.cls==='danger'?'🔴':a.cls==='warning'?'🟡':'✅'} ${escapeHtml(a.msg)}</div>`).join('');
+
+  return `
+    <div class="card" style="border-left:3px solid var(--paprika)">
+      <h3 style="margin:0 0 10px;font-family:'Fraunces'">Alertas Documentales</h3>
+      ${alertasHtml}
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">${docs.length}</div><div class="lbl">Documentos</div></div>
+      <div class="stat ok"><div class="num">${conContenido}</div><div class="lbl">Con contenido</div></div>
+      <div class="stat danger"><div class="num">${vencidos.length}</div><div class="lbl">Vencidos</div></div>
+      <div class="stat ${pctCumpl>=80?'ok':'warning'}"><div class="num">${pctCumpl}%</div><div class="lbl">Cumpl. 2674</div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:13px">Acciones rápidas</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn accent" onclick="creadorDoc={};render()">+ Crear nuevo documento</button>
+        <button class="btn secondary" onclick="activeTab='registro';render()">Ver Registro</button>
+        <button class="btn secondary" onclick="exportarExcelGD()">⬇ Excel</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:13px">Últimos cambios</h3>
+      ${state.bitacora.slice(0,5).map(b=>`<div class="doc-item"><div class="doc-meta" style="font-size:11px">${b.ts.slice(0,16).replace('T',' ')}${b.usuario?' · '+escapeHtml(b.usuario.split('@')[0]):''} — ${escapeHtml(b.accion)}: ${escapeHtml(b.detalle)}</div></div>`).join('')||'<div class="empty">Sin actividad.</div>'}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// REGISTRO DE DOCUMENTOS
+// ═══════════════════════════════════════════════════════
+function renderRegistro(){
+  let lista=state.documentos;
+  if(busquedaGlobal){
+    const q=busquedaGlobal.toLowerCase();
+    lista=lista.filter(d=>(d.codigo||'').toLowerCase().includes(q)||(d.titulo||'').toLowerCase().includes(q)||(d.tipoNombre||'').toLowerCase().includes(q));
+  }
+  const rows=lista.slice().sort((a,b)=>(a.codigo||'').localeCompare(b.codigo||'')).map(d=>{
+    const vs=getVigenciaStatus(d);
+    const conContenido=!!getContenido(d.id);
+    return `<div class="doc-item">
+      <div class="doc-top">
+        <div>
+          <div class="prov-radicado">${escapeHtml(d.codigo||'—')}</div>
+          <div class="doc-title">${escapeHtml(d.titulo||'Sin título')}</div>
+          <div class="doc-meta">${escapeHtml(d.tipoNombre||'—')} · ${escapeHtml(d.procNombre||'—')} · v${d.version||'1.0'}<br>
+            Emisión: ${d.fecha||'—'} · Vigencia: ${d.fechaVigencia||'Sin fecha'}${d.elaborado?' · '+escapeHtml(d.elaborado):''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="stamp ${vs.cls}">${vs.label}</span>
+          ${conContenido?'<span class="version-chip">Con contenido</span>':''}
+        </div>
+      </div>
+      <div class="doc-actions">
+        ${conContenido?`<button class="btn secondary" data-action="doc-ver" data-id="${d.id}">Ver / Imprimir</button>`:''}
+        <button class="btn secondary" data-action="doc-edit" data-id="${d.id}">Editar</button>
+        <button class="btn secondary" data-action="doc-crear-contenido" data-id="${d.id}">✏️ ${conContenido?'Editar contenido':'Redactar contenido'}</button>
+        <button class="btn danger" data-action="doc-del" data-id="${d.id}">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="info-box">Centro de acopio: todos los documentos de Carlo's Fry bajo el estándar <strong>MC-SIG-001</strong>. El código sigue el formato <code>TIPO-PROCESO-###</code> (ej: <strong>PR-BPM-001</strong>).</div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">${state.documentos.length}</div><div class="lbl">Total</div></div>
+      <div class="stat ok"><div class="num">${state.documentos.filter(d=>d.estatus==='Vigente').length}</div><div class="lbl">Vigentes</div></div>
+      <div class="stat edit"><div class="num">${state.documentos.filter(d=>d.estatus==='Obsoleto').length}</div><div class="lbl">Obsoletos</div></div>
+    </div>
+    <div class="card">${rows||'<div class="empty">No hay documentos registrados. Usa "Crear nuevo documento" para comenzar.</div>'}</div>
+    <button class="btn full" onclick="docNuevo=true;docDraft=null;render()">+ Registrar documento en el índice</button>`;
+}
+
+function renderDocForm(){
+  const editing=!!docEditingId;
+  const original=editing?state.documentos.find(d=>d.id===docEditingId):null;
+  if(editing&&!original){docEditingId=null;return renderRegistro();}
+  if(!docDraft){
+    const tipo=state.tipos[0]?.codigo||'MR';
+    const proc=state.procesos[0]?.codigo||'SIG';
+    docDraft=editing?{...original}:{
+      codigo:nextCodigo(tipo,proc),tipoId:state.tipos[0]?.id||'',tipoNombre:state.tipos[0]?.nombre||'',
+      tipoCode:tipo,procId:state.procesos[0]?.id||'',procNombre:state.procesos[0]?.nombre||'',procCode:proc,
+      titulo:'',subtitulo:'',fecha:todayStr(),fechaVigencia:'',version:'1.0',
+      estatus:state.estatus[0]?.nombre||'Vigente',elaborado:'',revisado:'',aprobado:'',
+    };
+  }
+  const tipoOpts=state.tipos.map(t=>`<option value="${t.id}" ${docDraft.tipoId===t.id?'selected':''}>${t.codigo} — ${t.nombre}</option>`).join('');
+  const procOpts=state.procesos.map(p=>`<option value="${p.id}" ${docDraft.procId===p.id?'selected':''}>${p.codigo} — ${p.nombre}</option>`).join('');
+  const statusOpts=state.estatus.map(s=>`<option ${docDraft.estatus===s.nombre?'selected':''}>${s.nombre}</option>`).join('');
+  const elaborOpts=state.elaboradores.map(e=>`<option value="${escapeHtml(e.nombre)}" ${docDraft.elaborado===e.nombre?'selected':''}>${escapeHtml(e.nombre)}</option>`).join('');
+
+  return `<div class="card">
+    <h3 style="margin-top:0">${editing?'Editar registro':'Registrar documento'}</h3>
+    <div class="code-preview">${escapeHtml(docDraft.codigo)}<div class="sub">Código del documento (se genera automáticamente)</div></div>
+    <div class="field-row">
+      <div><label>Tipo de documento</label><select id="df-tipo">${tipoOpts}</select></div>
+      <div><label>Proceso</label><select id="df-proc">${procOpts}</select></div>
+    </div>
+    <label>Título del documento (Nombre principal)</label>
+    <input id="df-titulo" type="text" value="${escapeHtml(docDraft.titulo)}" placeholder="En MAYÚSCULA SOSTENIDA">
+    <label>Subtítulo (área, destino o función)</label>
+    <input id="df-subtitulo" type="text" value="${escapeHtml(docDraft.subtitulo||'')}">
+    <div class="field-row">
+      <div><label>Emisión (fecha elaboración)</label><input id="df-fecha" type="date" value="${docDraft.fecha}"></div>
+      <div><label>Vigencia (fecha vencimiento)</label><input id="df-vigencia" type="date" value="${docDraft.fechaVigencia}"></div>
+    </div>
+    <div class="field-row">
+      <div><label>Versión</label>
+        <select id="df-version">
+          ${['1.0','2.0','3.0','4.0','5.0'].map(v=>`<option ${docDraft.version===v?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div><label>Estado</label><select id="df-estatus">${statusOpts}</select></div>
+    </div>
+    <div class="field-row">
+      <div><label>Elaborado por</label><select id="df-elaborado"><option value="">Selecciona…</option>${elaborOpts}</select></div>
+      <div><label>Revisado por</label><input id="df-revisado" type="text" value="${escapeHtml(docDraft.revisado||'')}"></div>
+    </div>
+    <label>Aprobado por</label>
+    <input id="df-aprobado" type="text" value="${escapeHtml(docDraft.aprobado||'')}">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn secondary" id="df-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn" id="df-guardar" style="flex:1">${editing?'Guardar cambios':'Registrar'}</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CARPETAS (árbol Tipo → Proceso → Documentos)
+// ═══════════════════════════════════════════════════════
+function renderCarpetas(){
+  const grupos={};
+  state.documentos.forEach(d=>{
+    const k=d.tipoNombre||'Sin tipo';
+    if(!grupos[k]) grupos[k]={};
+    const pk=d.procNombre||'Sin proceso';
+    if(!grupos[k][pk]) grupos[k][pk]=[];
+    grupos[k][pk].push(d);
+  });
+  let html='';
+  if(!Object.keys(grupos).length) html='<div class="empty">No hay documentos para mostrar en carpetas.</div>';
+  Object.keys(grupos).sort().forEach(tipo=>{
+    let procHtml='';
+    Object.keys(grupos[tipo]).sort().forEach(proc=>{
+      const docs=grupos[tipo][proc];
+      const items=docs.map(d=>`<div style="padding:6px 0 6px 16px;border-bottom:1px solid var(--line)">
+        <span class="prov-radicado">${escapeHtml(d.codigo)}</span> ${escapeHtml(d.titulo)}
+        <button class="btn secondary" data-action="doc-ver" data-id="${d.id}" style="padding:2px 7px;font-size:11px;margin-left:6px">Ver</button>
+      </div>`).join('');
+      procHtml+=`<details style="margin-bottom:2px"><summary style="cursor:pointer;padding:7px 8px;background:var(--paper);border-radius:6px;font-size:12.5px;font-weight:600">📂 ${escapeHtml(proc)} (${docs.length})</summary>${items}</details>`;
+    });
+    html+=`<details open style="margin-bottom:8px"><summary style="cursor:pointer;padding:9px 10px;background:var(--amber-soft);border-radius:8px;font-weight:700;font-size:13px">🗂 ${escapeHtml(tipo)}</summary><div style="padding:4px 0 4px 8px">${procHtml}</div></details>`;
+  });
+  return `<div class="info-box">Árbol de carpetas: organizado por <strong>Tipo de Documento → Proceso</strong>. El número entre paréntesis indica los documentos en esa categoría.</div><div class="card">${html}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CREADOR DE DOCUMENTOS (Panel principal + Formulario)
+// ═══════════════════════════════════════════════════════
+function renderCrearPanel(){
+  // Muestra todos los documentos que ya tienen contenido + botón para crear nuevo
+  const conContenido=state.contenidosDocumento;
+  const rows=conContenido.map(c=>{
+    const doc=state.documentos.find(d=>d.id===c.docId);
+    if(!doc) return '';
+    return `<div class="doc-item">
+      <div class="doc-top">
+        <div>
+          <div class="prov-radicado">${escapeHtml(doc.codigo)}</div>
+          <div class="doc-title">${escapeHtml(doc.titulo)}</div>
+          <div class="doc-meta">v${doc.version||'1.0'} · ${escapeHtml(doc.elaborado||'—')} · ${c.updatedAt||doc.fecha||'—'}</div>
+        </div>
+        <span class="version-chip">v${doc.version||'1.0'}</span>
+      </div>
+      <div class="doc-actions">
+        <button class="btn accent" data-action="doc-ver" data-id="${doc.id}">🖨️ Ver / Imprimir PDF</button>
+        <button class="btn secondary" data-action="doc-crear-contenido" data-id="${doc.id}">✏️ Editar contenido</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="info-box">El Creador sigue la <strong>PL-SIG-001</strong> — Plantilla estándar de Carlo's Fry. Cada documento generado aquí cumple con los lineamientos del <strong>MC-SIG-001</strong>: encabezado normalizado, 9 secciones obligatorias, nota de cierre, control de cambios y reporte de aprobación.</div>
+    <button class="btn full accent" onclick="creadorDoc={};render()">+ Crear / redactar nuevo documento</button>
+    <h3 style="margin:14px 0 8px;font-size:13px">Documentos con contenido redactado (${conContenido.length})</h3>
+    <div class="card">${rows||'<div class="empty">Aún no has redactado contenido para ningún documento. Selecciona un documento del Registro y haz clic en "Redactar contenido", o crea uno nuevo desde aquí.</div>'}</div>`;
+}
+
+function renderCreadorDocumento(){
+  if(!creadorDoc) creadorDoc={};
+  // Step 0: seleccionar documento o crear uno nuevo
+  // Step 1: redactar las 9 secciones
+  if(!creadorDoc.docId){
+    // Mostrar lista de documentos registrados para vincular
+    const docsOpts=state.documentos.map(d=>`<option value="${d.id}">${escapeHtml(d.codigo)} — ${escapeHtml(d.titulo)}</option>`).join('');
+    return `<div class="card">
+      <h3 style="margin-top:0">¿A qué documento quieres redactar contenido?</h3>
+      <div class="warn-box">Primero debes tener el documento registrado en el Índice (Registro). Si aún no está, regístralo primero y luego vuelve aquí.</div>
+      <label>Selecciona el documento</label>
+      <select id="cd-doc-select"><option value="">Selecciona…</option>${docsOpts}</select>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn secondary" id="cd-cancelar" style="flex:1">Cancelar</button>
+        <button class="btn" id="cd-seleccionar" style="flex:1">Redactar este documento</button>
+      </div>
+    </div>`;
+  }
+  // Tenemos docId → formulario con las 9 secciones
+  const doc=state.documentos.find(d=>d.id===creadorDoc.docId);
+  if(!doc){ creadorDoc=null; return renderCrearPanel(); }
+  const existente=getContenido(doc.id);
+  const cont=creadorDoc.contenido||(existente?{...existente}:{
+    docId:doc.id, objetivo:'', alcance:'', definiciones:'', marcoLegal:'',
+    desarrollo:'', referencias:'', notaCierre:notaDeCierre(doc.elaborado,'',''),
+    anexos:'No aplica.', controlCambios:[{fecha:doc.fecha||todayStr(),razon:'Creación del documento.',version:doc.version||'1.0'}],
+    elaboradoPor:doc.elaborado||'', revisadoPor:doc.revisado||'', aprobadoPor:doc.aprobado||'',
+    updatedAt:todayStr(),
+  });
+  if(!creadorDoc.contenido) creadorDoc.contenido=cont;
+
+  const cambioHtml=cont.controlCambios.map((c,i)=>`
+    <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+      <input type="date" value="${c.fecha}" data-cc-fecha="${i}" style="flex:0.8">
+      <input type="text" value="${escapeHtml(c.razon)}" data-cc-razon="${i}" placeholder="Razón del cambio" style="flex:2">
+      <input type="text" value="${escapeHtml(c.version)}" data-cc-ver="${i}" placeholder="Versión" style="flex:0.5">
+      <button class="btn danger" data-cc-del="${i}" style="padding:4px 8px;font-size:11px;flex-shrink:0">✕</button>
+    </div>`).join('');
+
+  const secciones=[
+    {id:'objetivo',num:1,titulo:'OBJETIVO',hint:'Inicia con verbo en infinitivo. Describe el propósito cuantificable del documento.'},
+    {id:'alcance',num:2,titulo:'ALCANCE',hint:'Expresa la aplicabilidad del documento, su actividad de inicio y fin.'},
+    {id:'definiciones',num:3,titulo:'DEFINICIONES',hint:'Define los términos especializados usados en el documento.'},
+    {id:'marcoLegal',num:4,titulo:'MARCO LEGAL',hint:'Normas, resoluciones, leyes y decretos que respaldan este documento.'},
+    {id:'desarrollo',num:5,titulo:'DESCRIPCIÓN / DESARROLLO',hint:'Responde: ¿Qué? ¿Quién? ¿Cómo? ¿Dónde? ¿Con qué? ¿Por qué? Puede incluir tablas de actividades.'},
+    {id:'referencias',num:6,titulo:'REFERENCIAS CONSULTADAS',hint:'Bibliografía y fuentes empleadas para generar el documento.'},
+    {id:'notaCierre',num:7,titulo:'NOTA DE CIERRE',hint:'Texto estándar de cierre. Se genera automáticamente pero puedes editarlo.'},
+    {id:'anexos',num:8,titulo:'ANEXOS',hint:'Formatos, tablas o información de apoyo. Si no aplica, escribe "No aplica."'},
+  ];
+
+  const seccionesHtml=secciones.map(s=>`
+    <div class="section-editor">
+      <h4><span class="section-number">${s.num}</span>${s.titulo}</h4>
+      <div class="doc-meta" style="margin-bottom:6px">${s.hint}</div>
+      <textarea id="cd-${s.id}" rows="${s.id==='desarrollo'?8:4}" style="font-size:12.5px">${escapeHtml(cont[s.id]||'')}</textarea>
+    </div>`).join('');
+
+  return `<div class="card" style="padding-bottom:6px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div>
+        <div class="prov-radicado">${escapeHtml(doc.codigo)}</div>
+        <h3 style="margin:2px 0 0">${escapeHtml(doc.titulo)}</h3>
+        <div class="doc-meta">Versión ${doc.version||'1.0'} · Emisión ${doc.fecha||'—'} · Vigencia ${doc.fechaVigencia||'—'}</div>
+      </div>
+      <span class="version-chip" style="margin-left:auto">v${doc.version||'1.0'}</span>
+    </div>
+
+    <div class="warn-box">Completa las 9 secciones según la plantilla <strong>PL-SIG-001</strong>. El documento generado seguirá el estándar visual Carlo's Fry (fuente Arial, colores naranja/amarillo/gris).</div>
+
+    ${seccionesHtml}
+
+    <div class="section-editor">
+      <h4><span class="section-number">9</span>CONTROL DE CAMBIOS</h4>
+      <div class="doc-meta" style="margin-bottom:8px">Versión 1.0 = primera elaboración. Siguientes: 2.0, 3.0, etc.</div>
+      ${cambioHtml}
+      <button class="btn secondary" id="cd-cc-add" style="margin-top:6px">+ Agregar fila de cambio</button>
+    </div>
+
+    <div class="section-editor">
+      <h4>REPORTE DE APROBACIÓN</h4>
+      <div class="field-row">
+        <div><label>Elaborado por</label><input id="cd-elaborado" type="text" value="${escapeHtml(cont.elaboradoPor)}"></div>
+        <div><label>Revisado por</label><input id="cd-revisado" type="text" value="${escapeHtml(cont.revisadoPor)}"></div>
+        <div><label>Aprobado por</label><input id="cd-aprobado" type="text" value="${escapeHtml(cont.aprobadoPor)}"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn secondary" id="cd-cancelar-cont" style="flex:1">Cancelar</button>
+      <button class="btn" id="cd-guardar-cont" style="flex:1">Guardar contenido</button>
+      <button class="btn accent" id="cd-imprimir-cont" style="flex:1">🖨️ Vista previa / PDF</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// VER / IMPRIMIR DOCUMENTO — genera el PDF estandarizado
+// ═══════════════════════════════════════════════════════
+function renderVerDocumento(docId){
+  const doc=state.documentos.find(d=>d.id===docId);
+  if(!doc){ verDocId=null; return renderRegistro(); }
+  const cont=getContenido(docId);
+
+  const secciones=[
+    {titulo:'1. OBJETIVO',cuerpo:cont?.objetivo||'Sin contenido.'},
+    {titulo:'2. ALCANCE',cuerpo:cont?.alcance||'Sin contenido.'},
+    {titulo:'3. DEFINICIONES',cuerpo:cont?.definiciones||'Sin contenido.'},
+    {titulo:'4. MARCO LEGAL',cuerpo:cont?.marcoLegal||'Sin contenido.'},
+    {titulo:'5. DESCRIPCIÓN / DESARROLLO',cuerpo:cont?.desarrollo||'Sin contenido.'},
+    {titulo:'6. REFERENCIAS CONSULTADAS',cuerpo:cont?.referencias||'Sin contenido.'},
+    {titulo:'7. NOTA DE CIERRE',cuerpo:cont?.notaCierre||notaDeCierre(doc.elaborado,doc.fecha,'')},
+    {titulo:'8. ANEXOS',cuerpo:cont?.anexos||'No aplica.'},
+  ];
+
+  const seccionesPreview=secciones.map(s=>`
+    <div class="section-editor">
+      <h4>${s.titulo}</h4>
+      <div style="font-size:12.5px;white-space:pre-wrap;line-height:1.6">${escapeHtml(s.cuerpo)}</div>
+    </div>`).join('');
+
+  const cambios=(cont?.controlCambios||[{fecha:doc.fecha||'',razon:'Creación del documento.',version:doc.version||'1.0'}]).map(c=>`
+    <tr><td>${escapeHtml(c.fecha)}</td><td>${escapeHtml(c.razon)}</td><td>${escapeHtml(c.version)}</td></tr>`).join('');
+
+  return `
+    <button class="btn secondary" onclick="verDocId=null;render()" style="margin-bottom:10px">← Volver</button>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <div class="prov-radicado">${escapeHtml(doc.codigo)}</div>
+          <h3 style="margin:2px 0 0">${escapeHtml(doc.titulo)}</h3>
+          <div class="doc-meta">${escapeHtml(doc.subtitulo||'')}${doc.subtitulo?' · ':''}v${doc.version||'1.0'} · Emisión ${doc.fecha||'—'}</div>
+        </div>
+        <button class="btn accent" id="btn-imprimir-doc">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+      ${!cont?'<div class="warn-box">Este documento no tiene contenido redactado todavía. Ve a "Crear Documento" para redactarlo.</div>':''}
+      ${seccionesPreview}
+      <div class="section-editor">
+        <h4>9. CONTROL DE CAMBIOS</h4>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+          <tr style="background:var(--paprika);color:#fff"><th style="padding:6px 8px;border:1px solid #ccc">Fecha</th><th style="padding:6px 8px;border:1px solid #ccc">Razón del cambio</th><th style="padding:6px 8px;border:1px solid #ccc">Nueva versión</th></tr>
+          ${cambios}
+        </table></div>
+      </div>
+      <div class="section-editor">
+        <h4>REPORTE DE APROBACIÓN</h4>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${[['Elaborado por',cont?.elaboradoPor||doc.elaborado||''],['Revisado por',cont?.revisadoPor||doc.revisado||''],['Aprobado por',cont?.aprobadoPor||doc.aprobado||'']].map(([lbl,val])=>`
+          <div style="flex:1;min-width:120px;border:1.5px solid var(--line);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-weight:700;font-size:11px;color:var(--ink-soft);text-transform:uppercase">${lbl}</div>
+            <div style="margin-top:20px;border-top:1px solid var(--ink);padding-top:4px;font-size:12px">${escapeHtml(val)||'_______________'}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function imprimirDocumento(docId){
+  const doc=state.documentos.find(d=>d.id===docId);
+  if(!doc) return;
+  const cont=getContenido(docId);
+  const secciones=[
+    ['1. OBJETIVO',cont?.objetivo||'Sin contenido.'],
+    ['2. ALCANCE',cont?.alcance||'Sin contenido.'],
+    ['3. DEFINICIONES',cont?.definiciones||'Sin contenido.'],
+    ['4. MARCO LEGAL',cont?.marcoLegal||'Sin contenido.'],
+    ['5. DESCRIPCIÓN / DESARROLLO',cont?.desarrollo||'Sin contenido.'],
+    ['6. REFERENCIAS CONSULTADAS',cont?.referencias||'Sin contenido.'],
+    ['7. NOTA DE CIERRE',cont?.notaCierre||notaDeCierre(doc.elaborado,doc.fecha,'')],
+    ['8. ANEXOS',cont?.anexos||'No aplica.'],
+  ];
+  const cambios=(cont?.controlCambios||[{fecha:doc.fecha||'',razon:'Creación del documento.',version:doc.version||'1.0'}]).map(c=>`<tr><td>${escapeHtml(c.fecha)}</td><td>${escapeHtml(c.razon)}</td><td>${escapeHtml(c.version)}</td></tr>`).join('');
+  const seccionesHtml=secciones.map(([t,b])=>`
+    <div class="prt-section">
+      <div class="prt-section-title">${t}</div>
+      <div class="prt-section-body">${escapeHtml(b)}</div>
+    </div>`).join('');
+
+  document.getElementById('printArea').innerHTML=`
+    <style>
+      body{font-family:Arial,sans-serif;font-size:11pt;color:#000;margin:0;padding:20pt;}
+      table.prt-header{width:100%;border-collapse:collapse;margin-bottom:18pt;}
+      .prt-header td,.prt-header th{border:1.5px solid #333;padding:5pt 7pt;vertical-align:middle;}
+      .logo{background:#F1660A;color:#fff;font-weight:700;font-size:16pt;text-align:center;width:18%;}
+      .titblock{text-align:center;width:54%;}
+      .titprincipal{font-size:14pt;font-weight:700;text-transform:uppercase;}
+      .titsubprincipal{font-size:11pt;font-weight:700;}
+      .metablock{width:28%;font-size:9pt;}
+      .metablock table{width:100%;border-collapse:collapse;}
+      .metablock td{border:1px solid #555;padding:3pt 5pt;}
+      .prt-section{margin-bottom:14pt;page-break-inside:avoid;}
+      .prt-section-title{font-size:12pt;font-weight:700;text-transform:uppercase;border-bottom:1.5px solid #000;padding-bottom:3pt;margin-bottom:6pt;}
+      .prt-section-body{font-size:11pt;line-height:1.5;text-align:justify;white-space:pre-wrap;}
+      .cierre{background:#FFF3CC;border:1px solid #B8860B;padding:8pt;font-style:italic;font-size:10pt;margin:10pt 0;}
+      .cambios,.aprobacion{width:100%;border-collapse:collapse;margin-top:8pt;}
+      .cambios th,.aprobacion th{background:#F1660A;color:#fff;padding:5pt 7pt;border:1px solid #555;font-size:10pt;}
+      .cambios td,.aprobacion td{border:1px solid #555;padding:5pt 7pt;font-size:10pt;min-height:22pt;}
+    </style>
+    <table class="prt-header">
+      <tr>
+        <td class="logo">CF</td>
+        <td class="titblock"><div class="titprincipal">${escapeHtml(doc.titulo)}</div>${doc.subtitulo?`<div class="titsubprincipal">${escapeHtml(doc.subtitulo)}</div>`:''}</td>
+        <td class="metablock"><table>
+          <tr><td><b>Código:</b> ${escapeHtml(doc.codigo)}</td></tr>
+          <tr><td><b>Versión:</b> ${doc.version||'1.0'}</td></tr>
+          <tr><td><b>Emisión:</b> ${doc.fecha||'—'}</td></tr>
+          <tr><td><b>Vigencia:</b> ${doc.fechaVigencia||'—'}</td></tr>
+          <tr><td><b>Página:</b> 1 de 1</td></tr>
+        </table></td>
+      </tr>
+    </table>
+    ${seccionesHtml}
+    <div class="prt-section">
+      <div class="prt-section-title">9. CONTROL DE CAMBIOS</div>
+      <table class="cambios"><tr><th>Fecha</th><th>Razón del cambio</th><th>Nueva versión</th></tr>${cambios}</table>
+    </div>
+    <div class="prt-section">
+      <div class="prt-section-title">REPORTE DE APROBACIÓN</div>
+      <table class="aprobacion">
+        <tr><th>Elaborado por</th><th>Revisado por</th><th>Aprobado por</th></tr>
+        <tr>
+          <td>${escapeHtml(cont?.elaboradoPor||doc.elaborado||'')}<br><br>_________________<br>Firma</td>
+          <td>${escapeHtml(cont?.revisadoPor||doc.revisado||'')}<br><br>_________________<br>Firma</td>
+          <td>${escapeHtml(cont?.aprobadoPor||doc.aprobado||'')}<br><br>_________________<br>Firma</td>
+        </tr>
+      </table>
+    </div>`;
+  setTimeout(()=>window.print(),150);
+}
+
+// ═══════════════════════════════════════════════════════
+// CATÁLOGOS
+// ═══════════════════════════════════════════════════════
+var catSubTab = 'tipos';
+
+function renderCatalogos(){
+  if(catSubTab==='procesos') return renderCatProcesos();
+  if(catSubTab==='estatus') return renderCatEstatus();
+  if(catSubTab==='elaboradores') return renderCatElaboradores();
+  return renderCatTipos();
+}
+
+function catList(items, idLabel, nombreLabel, editable, prefijo){
+  return items.map((it,i)=>`
+    <div class="cat-item">
+      <span class="cat-name"><strong>${escapeHtml(it.codigo||it[idLabel]||'')}</strong>${it.nombre!==it.codigo?' — '+escapeHtml(it.nombre||''):''}</span>
+      <button class="btn danger" data-cat-del="${prefijo}" data-cat-i="${i}" style="padding:2px 8px;font-size:11px">Quitar</button>
+    </div>`).join('');
+}
+
+function renderCatTipos(){
+  const rows=catList(state.tipos,'codigo','nombre',true,'tipos');
+  return `
+    <div class="subnav">
+      <button class="active" data-cat-tab="tipos">Tipos de Documento</button>
+      <button data-cat-tab="procesos">Procesos</button>
+      <button data-cat-tab="estatus">Estatus</button>
+      <button data-cat-tab="elaboradores">Elaboradores</button>
+    </div>
+    <div class="info-box">Tipos de documento según <strong>MC-SIG-001</strong>. El código de 2 letras se usa en la codificación TIPO-PROCESO-###.</div>
+    <div class="card">${rows||'<div class="empty">Sin tipos.</div>'}
+      <div class="field-row" style="margin-top:10px">
+        <input id="cat-tipo-codigo" placeholder="Código (ej: PR)" style="flex:0.5">
+        <input id="cat-tipo-nombre" placeholder="Nombre completo (ej: Procedimiento)">
+        <button class="btn secondary" id="cat-tipo-add">+ Añadir</button>
+      </div>
+    </div>`;
+}
+function renderCatProcesos(){
+  const rows=catList(state.procesos,'codigo','nombre',true,'procesos');
+  return `
+    <div class="subnav">
+      <button data-cat-tab="tipos">Tipos de Documento</button>
+      <button class="active" data-cat-tab="procesos">Procesos</button>
+      <button data-cat-tab="estatus">Estatus</button>
+      <button data-cat-tab="elaboradores">Elaboradores</button>
+    </div>
+    <div class="info-box">Procesos de la empresa. Código corto (≤4 letras) usado en la codificación.</div>
+    <div class="card">${rows||'<div class="empty">Sin procesos.</div>'}
+      <div class="field-row" style="margin-top:10px">
+        <input id="cat-proc-codigo" placeholder="Código (ej: BPM)" style="flex:0.5">
+        <input id="cat-proc-nombre" placeholder="Nombre (ej: Buenas Prácticas de Manufactura)">
+        <button class="btn secondary" id="cat-proc-add">+ Añadir</button>
+      </div>
+    </div>`;
+}
+function renderCatEstatus(){
+  const rows=state.estatus.map((s,i)=>`
+    <div class="cat-item"><span class="cat-name">${escapeHtml(s.nombre)}</span>
+      <button class="btn danger" data-cat-del="estatus" data-cat-i="${i}" style="padding:2px 8px;font-size:11px">Quitar</button>
+    </div>`).join('');
+  return `
+    <div class="subnav">
+      <button data-cat-tab="tipos">Tipos de Documento</button>
+      <button data-cat-tab="procesos">Procesos</button>
+      <button class="active" data-cat-tab="estatus">Estatus</button>
+      <button data-cat-tab="elaboradores">Elaboradores</button>
+    </div>
+    <div class="card">${rows||'<div class="empty">Sin estatus.</div>'}
+      <div class="field-row" style="margin-top:10px">
+        <input id="cat-stat-nombre" placeholder="Nuevo estado (ej: En revisión)">
+        <button class="btn secondary" id="cat-stat-add">+ Añadir</button>
+      </div>
+    </div>`;
+}
+function renderCatElaboradores(){
+  const rows=state.elaboradores.map((e,i)=>`
+    <div class="cat-item"><span class="cat-name">${escapeHtml(e.nombre)}</span>
+      <button class="btn danger" data-cat-del="elaboradores" data-cat-i="${i}" style="padding:2px 8px;font-size:11px">Quitar</button>
+    </div>`).join('');
+  return `
+    <div class="subnav">
+      <button data-cat-tab="tipos">Tipos de Documento</button>
+      <button data-cat-tab="procesos">Procesos</button>
+      <button data-cat-tab="estatus">Estatus</button>
+      <button class="active" data-cat-tab="elaboradores">Elaboradores</button>
+    </div>
+    <div class="card">${rows||'<div class="empty">Sin elaboradores.</div>'}
+      <div class="field-row" style="margin-top:10px">
+        <input id="cat-elab-nombre" placeholder="Nombre completo del elaborador">
+        <button class="btn secondary" id="cat-elab-add">+ Añadir</button>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CUMPLIMIENTO 2674
+// ═══════════════════════════════════════════════════════
+function renderCumplimiento(){
+  if(cumplEditingId) return renderCumplItemForm();
+  const cumplen=state.cumplimiento.filter(c=>c.estado==='Cumple');
+  const pct=state.cumplimiento.length?Math.round(cumplen.length/state.cumplimiento.length*100):0;
+  const rows=state.cumplimiento.map(c=>{
+    const cls=c.estado==='Cumple'?'ok':c.estado==='No aplica'?'edit':'danger';
+    return `<div class="doc-item">
+      <div class="doc-top">
+        <div>
+          <div class="prov-radicado" style="font-size:10px">ÍTEM ${c.num}</div>
+          <div class="doc-title" style="font-size:12.5px">${escapeHtml(c.texto)}</div>
+          ${c.evidencia?`<div class="doc-meta">Evidencia: ${escapeHtml(c.evidencia)}</div>`:''}
+        </div>
+        <span class="stamp ${cls}">${c.estado}</span>
+      </div>
+      <div class="doc-actions">
+        <button class="btn secondary" data-action="cumpl-edit" data-id="${c.id}">Actualizar</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="info-box">Checklist de 29 ítems de la <strong>Resolución 2674 de 2013</strong> — Requisitos sanitarios para establecimientos de alimentación.</div>
+    <div class="stat-row">
+      <div class="stat ${pct>=80?'ok':'warning'}"><div class="num">${pct}%</div><div class="lbl">Avance general</div></div>
+      <div class="stat ok"><div class="num">${cumplen.length}</div><div class="lbl">Cumplen</div></div>
+      <div class="stat danger"><div class="num">${state.cumplimiento.filter(c=>c.estado==='Pendiente').length}</div><div class="lbl">Pendientes</div></div>
+    </div>
+    <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+    <div class="card">${rows}</div>`;
+}
+
+function renderCumplItemForm(){
+  const item=state.cumplimiento.find(c=>c.id===cumplEditingId);
+  if(!item){cumplEditingId=null;return renderCumplimiento();}
+  if(!cumplEditDraft) cumplEditDraft={estado:item.estado,evidencia:item.evidencia||''};
+  return `<div class="card">
+    <h3 style="margin-top:0">Ítem ${item.num} — Resolución 2674/2013</h3>
+    <div class="info-box">${escapeHtml(item.texto)}</div>
+    <label>Estado de cumplimiento</label>
+    <select id="ci-estado">
+      ${['Cumple','Pendiente','No aplica'].map(s=>`<option ${cumplEditDraft.estado===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+    <label>Evidencia / observación</label>
+    <textarea id="ci-evidencia" rows="3" placeholder="Describe cómo se cumple o la razón de no cumplimiento">${escapeHtml(cumplEditDraft.evidencia)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn secondary" id="ci-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn" id="ci-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// BIBLIOTECA NORMATIVA
+// ═══════════════════════════════════════════════════════
+function renderBiblioteca(){
+  let lista=state.biblioteca;
+  if(busquedaGlobal){
+    const q=busquedaGlobal.toLowerCase();
+    lista=lista.filter(b=>(b.titulo||'').toLowerCase().includes(q)||(b.descripcion||'').toLowerCase().includes(q));
+  }
+  const rows=lista.map(b=>`
+    <div class="doc-item">
+      <div class="doc-top">
+        <div>
+          <div class="prov-radicado" style="color:var(--teal)">${escapeHtml(b.tipo)}</div>
+          <div class="doc-title">${escapeHtml(b.titulo)}</div>
+          <div class="doc-meta">${escapeHtml(b.entidad)} · ${escapeHtml(b.descripcion)}</div>
+          ${b.url?`<a href="${escapeHtml(b.url)}" target="_blank" style="font-size:11px;color:var(--paprika)">🔗 Ver norma oficial</a>`:''}
+        </div>
+      </div>
+      <div class="doc-actions">
+        <button class="btn secondary" data-action="bib-edit" data-id="${b.id}">Editar</button>
+        <button class="btn danger" data-action="bib-del" data-id="${b.id}">Eliminar</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="info-box">Marco normativo de referencia para los documentos de Carlo's Fry. Cita estos instrumentos en la sección "Marco Legal" de cada documento.</div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">${state.biblioteca.length}</div><div class="lbl">Normas</div></div>
+    </div>
+    <div class="card">${rows||'<div class="empty">Sin normas en la biblioteca.</div>'}</div>
+    <button class="btn full" onclick="bibNuevo=true;bibEditDraft=null;render()">+ Agregar norma</button>`;
+}
+
+function renderBibForm(){
+  const editing=!!bibEditingId;
+  const original=editing?state.biblioteca.find(b=>b.id===bibEditingId):null;
+  if(editing&&!original){bibEditingId=null;return renderBiblioteca();}
+  if(!bibEditDraft) bibEditDraft=editing?{...original}:{titulo:'',entidad:'',tipo:'Resolución',descripcion:'',url:''};
+  return `<div class="card">
+    <h3 style="margin-top:0">${editing?'Editar norma':'Agregar norma'}</h3>
+    <label>Título de la norma</label><input id="bb-titulo" type="text" value="${escapeHtml(bibEditDraft.titulo)}">
+    <div class="field-row">
+      <div><label>Entidad que la expide</label><input id="bb-entidad" type="text" value="${escapeHtml(bibEditDraft.entidad)}"></div>
+      <div><label>Tipo</label><select id="bb-tipo">
+        ${['Resolución','Decreto','Ley','Norma','Código','Circular'].map(t=>`<option ${bibEditDraft.tipo===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+    </div>
+    <label>Descripción / objeto de la norma</label><textarea id="bb-desc" rows="2">${escapeHtml(bibEditDraft.descripcion)}</textarea>
+    <label>URL oficial (opcional)</label><input id="bb-url" type="url" value="${escapeHtml(bibEditDraft.url)}">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn secondary" id="bb-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn" id="bb-guardar" style="flex:1">${editing?'Guardar':'Agregar'}</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORTAR EXCEL
+// ═══════════════════════════════════════════════════════
+function exportarExcelGD(){
+  if(typeof XLSX==='undefined'){ alert('Cargando Excel... Espera 2 segundos e intenta de nuevo.'); return; }
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.documentos.map(d=>({
+    Código:d.codigo,Título:d.titulo,Subtítulo:d.subtitulo||'',Tipo:d.tipoNombre,Proceso:d.procNombre,
+    Versión:d.version,'Fecha Emisión':d.fecha,'Fecha Vigencia':d.fechaVigencia||'',Estatus:d.estatus,
+    'Elaborado por':d.elaborado||'','Revisado por':d.revisado||'','Aprobado por':d.aprobado||'',
+    'Tiene Contenido':!!getContenido(d.id)?'Sí':'No',
+  }))), 'Índice de Documentos');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.cumplimiento.map(c=>({
+    'Ítem':c.num,Requisito:c.texto,Estado:c.estado,Evidencia:c.evidencia||'',
+  }))), 'Cumplimiento 2674');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.biblioteca.map(b=>({
+    Tipo:b.tipo,Título:b.titulo,Entidad:b.entidad,Descripción:b.descripcion,URL:b.url||'',
+  }))), 'Biblioteca Normativa');
+  XLSX.writeFile(wb, `GD-CarlosFry-${todayStr()}.xlsx`);
+}
+
+// ═══════════════════════════════════════════════════════
+// ATTACH HANDLERS
+// ═══════════════════════════════════════════════════════
+function attachHandlers(){
+  // Tabs
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.onclick=()=>{
+      docNuevo=false;docEditingId=null;docDraft=null;verDocId=null;creadorDoc=null;
+      bibNuevo=false;bibEditingId=null;bibEditDraft=null;cumplEditingId=null;cumplEditDraft=null;
+      activeTab=b.dataset.tab; render();
+    };
+  });
+
+  // Búsqueda global
+  const si=document.getElementById('gd-search');
+  if(si){ si.value=busquedaGlobal; si.oninput=e=>{ busquedaGlobal=e.target.value; if(activeTab==='registro'||activeTab==='biblioteca') render(); }; }
+
+  // ── Catálogos ──
+  document.querySelectorAll('[data-cat-tab]').forEach(b=>{ b.onclick=()=>{ catSubTab=b.dataset.catTab; render(); }; });
+
+  document.querySelectorAll('[data-cat-del]').forEach(b=>{
+    b.onclick=async()=>{
+      const col=b.dataset.catDel; const i=+b.dataset.catI; const nombre=state[col][i]?.nombre||state[col][i]?.codigo||'';
+      if(!confirm('¿Eliminar "'+nombre+'" de la lista?')) return;
+      state[col].splice(i,1); logChange('Catálogo actualizado','Eliminado: '+nombre);
+      await guardarConAviso('registro'); render();
+    };
+  });
+
+  const addTipo=document.getElementById('cat-tipo-add');
+  if(addTipo) addTipo.onclick=async()=>{
+    const cod=(document.getElementById('cat-tipo-codigo').value||'').trim().toUpperCase();
+    const nom=(document.getElementById('cat-tipo-nombre').value||'').trim();
+    if(!cod||!nom){alert('Escribe el código y el nombre.');return;}
+    state.tipos.push({id:uid(),codigo:cod,nombre:nom}); logChange('Tipo de documento agregado',cod+' — '+nom);
+    await guardarConAviso('registro'); render();
+  };
+  const addProc=document.getElementById('cat-proc-add');
+  if(addProc) addProc.onclick=async()=>{
+    const cod=(document.getElementById('cat-proc-codigo').value||'').trim().toUpperCase();
+    const nom=(document.getElementById('cat-proc-nombre').value||'').trim();
+    if(!cod||!nom){alert('Escribe el código y el nombre.');return;}
+    state.procesos.push({id:uid(),codigo:cod,nombre:nom}); logChange('Proceso agregado',cod+' — '+nom);
+    await guardarConAviso('registro'); render();
+  };
+  const addStat=document.getElementById('cat-stat-add');
+  if(addStat) addStat.onclick=async()=>{
+    const v=(document.getElementById('cat-stat-nombre').value||'').trim();
+    if(!v) return; state.estatus.push({id:uid(),nombre:v}); await guardarConAviso('registro'); render();
+  };
+  const addElab=document.getElementById('cat-elab-add');
+  if(addElab) addElab.onclick=async()=>{
+    const v=(document.getElementById('cat-elab-nombre').value||'').trim();
+    if(!v) return; state.elaboradores.push({id:uid(),nombre:v}); await guardarConAviso('registro'); render();
+  };
+
+  // ── Registro — botones de acción ──
+  document.querySelectorAll('[data-action="doc-ver"]').forEach(b=>{ b.onclick=()=>{ verDocId=b.dataset.id; render(); }; });
+  document.querySelectorAll('[data-action="doc-edit"]').forEach(b=>{ b.onclick=()=>{ docEditingId=b.dataset.id; docDraft=null; render(); }; });
+  document.querySelectorAll('[data-action="doc-crear-contenido"]').forEach(b=>{
+    b.onclick=()=>{ creadorDoc={docId:b.dataset.id}; render(); };
+  });
+  document.querySelectorAll('[data-action="doc-del"]').forEach(b=>{
+    b.onclick=async()=>{
+      const d=state.documentos.find(x=>x.id===b.dataset.id);
+      if(!d||!confirm('¿Eliminar el documento "'+d.codigo+'"? También se eliminará su contenido redactado.')) return;
+      state.documentos=state.documentos.filter(x=>x.id!==d.id);
+      state.contenidosDocumento=state.contenidosDocumento.filter(c=>c.docId!==d.id);
+      logChange('Documento eliminado',d.codigo+' — '+d.titulo);
+      await guardarConAviso(['registro','contenidos']); render();
+    };
+  });
+
+  // ── Formulario de registro ──
+  const dfGuardar=document.getElementById('df-guardar');
+  if(dfGuardar){
+    const tipoSel=document.getElementById('df-tipo');
+    const procSel=document.getElementById('df-proc');
+    const recalcCodigo=()=>{
+      const tipo=state.tipos.find(t=>t.id===tipoSel.value);
+      const proc=state.procesos.find(p=>p.id===procSel.value);
+      if(tipo&&proc&&!docEditingId){
+        docDraft.tipoId=tipo.id; docDraft.tipoNombre=tipo.nombre; docDraft.tipoCode=tipo.codigo;
+        docDraft.procId=proc.id; docDraft.procNombre=proc.nombre; docDraft.procCode=proc.codigo;
+        docDraft.codigo=nextCodigo(tipo.codigo,proc.codigo);
+        const prev=document.querySelector('.code-preview'); if(prev) prev.childNodes[0].nodeValue=docDraft.codigo;
+      } else if(tipo&&proc){
+        docDraft.tipoId=tipo.id; docDraft.tipoNombre=tipo.nombre; docDraft.tipoCode=tipo.codigo;
+        docDraft.procId=proc.id; docDraft.procNombre=proc.nombre; docDraft.procCode=proc.codigo;
+      }
+    };
+    tipoSel.onchange=recalcCodigo; procSel.onchange=recalcCodigo;
+    document.getElementById('df-titulo').oninput=e=>{ docDraft.titulo=e.target.value; };
+    document.getElementById('df-subtitulo').oninput=e=>{ docDraft.subtitulo=e.target.value; };
+    document.getElementById('df-fecha').onchange=e=>{ docDraft.fecha=e.target.value; };
+    document.getElementById('df-vigencia').onchange=e=>{ docDraft.fechaVigencia=e.target.value; };
+    document.getElementById('df-version').onchange=e=>{ docDraft.version=e.target.value; };
+    document.getElementById('df-estatus').onchange=e=>{ docDraft.estatus=e.target.value; };
+    document.getElementById('df-elaborado').onchange=e=>{ docDraft.elaborado=e.target.value; };
+    document.getElementById('df-revisado').oninput=e=>{ docDraft.revisado=e.target.value; };
+    document.getElementById('df-aprobado').oninput=e=>{ docDraft.aprobado=e.target.value; };
+    document.getElementById('df-cancelar').onclick=()=>{ docNuevo=false;docEditingId=null;docDraft=null;render(); };
+    dfGuardar.onclick=async()=>{
+      if(!docDraft.titulo){alert('Escribe el título del documento.');return;}
+      if(docEditingId){
+        const idx=state.documentos.findIndex(d=>d.id===docEditingId);
+        state.documentos[idx]={...state.documentos[idx],...docDraft};
+        logChange('Documento actualizado',docDraft.codigo+' — '+docDraft.titulo);
+      } else {
+        state.documentos.push({id:uid(),...docDraft});
+        logChange('Documento registrado',docDraft.codigo+' — '+docDraft.titulo);
+      }
+      await guardarConAviso('registro'); docNuevo=false;docEditingId=null;docDraft=null;
+      activeTab='registro'; render();
+    };
+  }
+
+  // ── Creador de documentos — Step 0 (selección) ──
+  const cdSeleccionar=document.getElementById('cd-seleccionar');
+  if(cdSeleccionar){
+    document.getElementById('cd-cancelar').onclick=()=>{ creadorDoc=null; render(); };
+    cdSeleccionar.onclick=()=>{
+      const docId=document.getElementById('cd-doc-select').value;
+      if(!docId){alert('Selecciona un documento.');return;}
+      creadorDoc={docId}; render();
+    };
+  }
+
+  // ── Creador de documentos — Step 1 (contenido) ──
+  const cdGuardar=document.getElementById('cd-guardar-cont');
+  if(cdGuardar){
+    const collectContent=()=>{
+      const cont=creadorDoc.contenido;
+      cont.objetivo=document.getElementById('cd-objetivo').value;
+      cont.alcance=document.getElementById('cd-alcance').value;
+      cont.definiciones=document.getElementById('cd-definiciones').value;
+      cont.marcoLegal=document.getElementById('cd-marcoLegal').value;
+      cont.desarrollo=document.getElementById('cd-desarrollo').value;
+      cont.referencias=document.getElementById('cd-referencias').value;
+      cont.notaCierre=document.getElementById('cd-notaCierre').value;
+      cont.anexos=document.getElementById('cd-anexos').value;
+      cont.elaboradoPor=document.getElementById('cd-elaborado').value;
+      cont.revisadoPor=document.getElementById('cd-revisado').value;
+      cont.aprobadoPor=document.getElementById('cd-aprobado').value;
+      // controlCambios — recoger desde inputs
+      document.querySelectorAll('[data-cc-fecha]').forEach(inp=>{
+        const i=+inp.dataset.ccFecha; if(cont.controlCambios[i]) cont.controlCambios[i].fecha=inp.value;
+      });
+      document.querySelectorAll('[data-cc-razon]').forEach(inp=>{
+        const i=+inp.dataset.ccRazon; if(cont.controlCambios[i]) cont.controlCambios[i].razon=inp.value;
+      });
+      document.querySelectorAll('[data-cc-ver]').forEach(inp=>{
+        const i=+inp.dataset.ccVer; if(cont.controlCambios[i]) cont.controlCambios[i].version=inp.value;
+      });
+      cont.updatedAt=todayStr();
+    };
+
+    document.getElementById('cd-cancelar-cont').onclick=()=>{ creadorDoc=null; render(); };
+
+    const addCC=document.getElementById('cd-cc-add');
+    if(addCC) addCC.onclick=()=>{
+      collectContent();
+      creadorDoc.contenido.controlCambios.push({fecha:todayStr(),razon:'',version:siguienteVersion(creadorDoc.contenido.controlCambios.at(-1)?.version||'1.0')});
+      render();
+    };
+    document.querySelectorAll('[data-cc-del]').forEach(b=>{
+      b.onclick=()=>{
+        collectContent();
+        creadorDoc.contenido.controlCambios.splice(+b.dataset.ccDel,1);
+        render();
+      };
+    });
+
+    cdGuardar.onclick=async()=>{
+      collectContent();
+      const cont=creadorDoc.contenido;
+      const idx=state.contenidosDocumento.findIndex(c=>c.docId===cont.docId);
+      if(idx>=0) state.contenidosDocumento[idx]={...cont};
+      else state.contenidosDocumento.push({...cont});
+      const doc=state.documentos.find(d=>d.id===cont.docId);
+      logChange('Contenido de documento guardado',(doc?.codigo||'')+' — '+(doc?.titulo||''));
+      await guardarConAviso(['contenidos','registro']);
+      creadorDoc=null; activeTab='crear'; render();
+    };
+
+    const btnImprimir=document.getElementById('cd-imprimir-cont');
+    if(btnImprimir) btnImprimir.onclick=()=>{
+      collectContent();
+      const cont=creadorDoc.contenido;
+      const idx=state.contenidosDocumento.findIndex(c=>c.docId===cont.docId);
+      if(idx>=0) state.contenidosDocumento[idx]={...cont};
+      else state.contenidosDocumento.push({...cont});
+      imprimirDocumento(cont.docId);
+    };
+  }
+
+  // ── Ver documento ──
+  const btnImprimirDoc=document.getElementById('btn-imprimir-doc');
+  if(btnImprimirDoc) btnImprimirDoc.onclick=()=>imprimirDocumento(verDocId);
+
+  // ── Cumplimiento 2674 ──
+  document.querySelectorAll('[data-action="cumpl-edit"]').forEach(b=>{ b.onclick=()=>{ cumplEditingId=b.dataset.id; cumplEditDraft=null; render(); }; });
+  const ciGuardar=document.getElementById('ci-guardar');
+  if(ciGuardar){
+    document.getElementById('ci-estado').onchange=e=>cumplEditDraft.estado=e.target.value;
+    document.getElementById('ci-evidencia').oninput=e=>cumplEditDraft.evidencia=e.target.value;
+    document.getElementById('ci-cancelar').onclick=()=>{ cumplEditingId=null;cumplEditDraft=null;render(); };
+    ciGuardar.onclick=async()=>{
+      const idx=state.cumplimiento.findIndex(c=>c.id===cumplEditingId);
+      state.cumplimiento[idx]={...state.cumplimiento[idx],...cumplEditDraft};
+      logChange('Cumplimiento 2674 actualizado','Ítem '+state.cumplimiento[idx].num+': '+cumplEditDraft.estado);
+      await guardarConAviso('cumplimiento'); cumplEditingId=null;cumplEditDraft=null;render();
+    };
+  }
+
+  // ── Biblioteca normativa ──
+  document.querySelectorAll('[data-action="bib-edit"]').forEach(b=>{ b.onclick=()=>{ bibEditingId=b.dataset.id; bibEditDraft=null; render(); }; });
+  document.querySelectorAll('[data-action="bib-del"]').forEach(b=>{
+    b.onclick=async()=>{
+      const bib=state.biblioteca.find(x=>x.id===b.dataset.id);
+      if(!bib||!confirm('¿Eliminar "'+bib.titulo+'"?')) return;
+      state.biblioteca=state.biblioteca.filter(x=>x.id!==b.dataset.id);
+      logChange('Norma eliminada de la biblioteca',bib.titulo);
+      await guardarConAviso('biblioteca'); render();
+    };
+  });
+  const bbGuardar=document.getElementById('bb-guardar');
+  if(bbGuardar){
+    document.getElementById('bb-titulo').oninput=e=>bibEditDraft.titulo=e.target.value;
+    document.getElementById('bb-entidad').oninput=e=>bibEditDraft.entidad=e.target.value;
+    document.getElementById('bb-tipo').onchange=e=>bibEditDraft.tipo=e.target.value;
+    document.getElementById('bb-desc').oninput=e=>bibEditDraft.descripcion=e.target.value;
+    document.getElementById('bb-url').oninput=e=>bibEditDraft.url=e.target.value;
+    document.getElementById('bb-cancelar').onclick=()=>{ bibNuevo=false;bibEditingId=null;bibEditDraft=null;render(); };
+    bbGuardar.onclick=async()=>{
+      if(!bibEditDraft.titulo){alert('Escribe el título de la norma.');return;}
+      if(bibEditingId){
+        const idx=state.biblioteca.findIndex(b=>b.id===bibEditingId);
+        state.biblioteca[idx]={...state.biblioteca[idx],...bibEditDraft};
+        logChange('Norma actualizada',bibEditDraft.titulo);
+      } else {
+        state.biblioteca.push({id:uid(),...bibEditDraft});
+        logChange('Norma agregada',bibEditDraft.titulo);
+      }
+      await guardarConAviso('biblioteca'); bibNuevo=false;bibEditingId=null;bibEditDraft=null;
+      activeTab='biblioteca'; render();
+    };
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INICIALIZACIÓN
+// ═══════════════════════════════════════════════════════
+loadData();
+</script>
+<script type="module">
+window.__fbAlive = true;
+const $ = id => document.getElementById(id);
+const overlay = $('loginOverlay');
+const ocultarOverlay = () => { overlay.style.display = 'none'; };
+const mostrarForm = () => {
+  overlay.style.display = 'flex';
+  $('lg-wait').style.display = 'none';
+  $('lg-form').style.display = 'block';
+  setTimeout(() => $('lg-email').focus(), 50);
+};
+const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
+const errorEs = c => ({
+  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  'auth/wrong-password': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/invalid-email': 'El correo no tiene un formato válido.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada. Contacta al administrador.',
+  'auth/operation-not-allowed': 'El acceso con correo no está activado en Firebase (Authentication → Método de acceso).',
+  'auth/operation-not-supported-in-this-environment': 'Este visor no permite iniciar sesión. Abre el archivo con Chrome.'
+}[c] || ('No fue posible iniciar sesión' + (c ? ' (' + c + ')' : '') + '. Inténtalo de nuevo.'));
+
+try {
+  const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const base = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [app, auth, fs] = await lim(Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]), 12000);
+
+  const a = app.initializeApp({
+    apiKey: "AIzaSyBPuvraFvFIQ3xstNgDr9mwqlOg9lQ5MR8",
+    authDomain: "sistema-integrado-c3fr.firebaseapp.com",
+    projectId: "sistema-integrado-c3fr",
+    storageBucket: "sistema-integrado-c3fr.firebasestorage.app",
+    messagingSenderId: "380123867256",
+    appId: "1:380123867256:web:04dfc1c91c32335469258d"
+  });
+  let au;
+  try {
+    au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+  } catch (e) { au = auth.getAuth(a); }
+  const db = fs.getFirestore(a);
+  let abierto = false, primera = false;
+  setTimeout(() => {
+    if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
+  }, 8000);
+
+  auth.onAuthStateChanged(au, user => {
+    primera = true;
+    if (user) {
+      window.__user = user.email || '';
+      $('ub-email').textContent = '👤 ' + window.__user;
+      $('userbar').style.display = 'flex';
+      ocultarOverlay();
+      if (!abierto) {
+        abierto = true;
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc });
+      }
+    } else {
+      if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
+      mostrarForm();
+    }
+  });
+
+  const entrar = async () => {
+    const email = $('lg-email').value.trim(), pass = $('lg-pass').value;
+    if (!email || !pass) { msg('Escribe tu correo y contraseña.', 'err'); return; }
+    $('lg-btn').disabled = true; msg('Verificando…');
+    try { await lim(auth.signInWithEmailAndPassword(au, email, pass), 15000); }
+    catch (e) { msg(e.message === 'timeout' ? 'El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.' : errorEs(e.code), 'err'); }
+    $('lg-btn').disabled = false;
+  };
+  $('lg-btn').onclick = entrar;
+  $('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('lg-reset').onclick = async () => {
+    const email = $('lg-email').value.trim();
+    if (!email) { msg('Escribe tu correo arriba y vuelve a tocar esta opción.', 'err'); return; }
+    try { await auth.sendPasswordResetEmail(au, email); msg('Si el correo está registrado, recibirás un enlace para restablecer la contraseña.', 'ok'); }
+    catch (e) { msg(errorEs(e.code), 'err'); }
+  };
+  $('ub-out').onclick = () => auth.signOut(au);
+
+} catch (e) {
+  console.error('Firebase no cargó:', e);
+  ocultarOverlay();
+  window.__fbResolve(null);   // modo local: la app sigue funcionando
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>
