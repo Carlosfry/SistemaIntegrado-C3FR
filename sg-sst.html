@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SG-SST — CARLO'S FRY</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F7F2;--paper-raised:#fff;--ink:#1A1512;--ink-soft:#5A5148;
+    --paprika:#F1660A;--paprika-dark:#C24E00;--amber:#B8860B;--amber-soft:#FFF3CC;
+    --teal:#1A6B4A;--teal-soft:#E6F4EE;--danger:#B3261E;--danger-soft:#FBE4E1;
+    --edit:#5C6BC0;--edit-soft:#EDE7F6;--line:rgba(26,21,18,0.14);}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;}
+  header{background:#1A3C2E;color:#fff;padding:13px 16px 9px;}
+  header .ey{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#A5D6A7;margin-bottom:2px;}
+  header h1{font-family:'Fraunces';font-size:18px;font-weight:700;}
+  header .sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;}
+  nav.tabs{display:flex;overflow-x:auto;background:#1A3C2E;padding:0 6px;gap:1px;border-bottom:3px solid var(--teal);}
+  nav.tabs button{flex-shrink:0;padding:9px 9px;border:none;background:none;color:rgba(255,255,255,.5);font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;}
+  nav.tabs button.active{color:#A5D6A7;border-bottom-color:#A5D6A7;}
+  #app{padding:13px 15px;max-width:640px;margin:0 auto;}
+  .card{background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;}
+  .stat-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:68px;background:var(--paper-raised);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;}
+  .stat .n{font-family:'JetBrains Mono';font-weight:700;font-size:20px;}
+  .stat .l{font-size:10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin-top:2px;}
+  .stat.ok .n{color:var(--teal);}.stat.warning .n{color:var(--amber);}.stat.danger .n{color:var(--danger);}
+  .btn{font-family:'Inter';font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:7px;border:1.5px solid #1A3C2E;background:#1A3C2E;color:#fff;cursor:pointer;}
+  .btn.sec{background:none;color:var(--ink);border-color:var(--ink);}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .btn.accent{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#fff;}
+  .btn.full{width:100%;padding:11px;font-size:13.5px;margin-top:7px;}
+  label{display:block;font-weight:600;font-size:11.5px;color:var(--ink-soft);margin:9px 0 3px;text-transform:uppercase;letter-spacing:.04em;}
+  input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper-raised);font-size:13px;font-family:'Inter';color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px;}
+  textarea{resize:vertical;}
+  .field-row{display:flex;gap:8px;}.field-row>div{flex:1;}
+  .empty{text-align:center;color:var(--ink-soft);padding:20px;font-size:13px;}
+  .warn-box{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5;}
+  .info-box{background:var(--teal-soft);border:1px solid var(--teal);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5;}
+  .stamp{font-family:'JetBrains Mono';font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1.5px dashed;white-space:nowrap;text-transform:uppercase;}
+  .stamp.ok{color:var(--teal);border-color:var(--teal);background:var(--teal-soft);}
+  .stamp.warning{color:var(--amber);border-color:var(--amber);background:var(--amber-soft);}
+  .stamp.danger{color:var(--danger);border-color:var(--danger);background:var(--danger-soft);}
+  .stamp.edit{color:var(--edit);border-color:var(--edit);background:var(--edit-soft);}
+  .stamp.ink{color:var(--ink-soft);border-color:var(--line);background:var(--paper);}
+  .subnav{display:flex;gap:0;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:13px;flex-wrap:wrap;}
+  .subnav button{flex:1;min-width:75px;padding:8px 5px;background:var(--paper-raised);border:none;border-right:1px solid var(--line);font-weight:600;font-size:11px;color:var(--ink-soft);cursor:pointer;}
+  .subnav button:last-child{border-right:none;}
+  .subnav button.active{background:var(--teal-soft);color:var(--teal);}
+  .item-row{padding:10px 0;border-bottom:1px solid var(--line);}
+  .item-row:last-child{border-bottom:none;}
+  .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .item-title{font-weight:700;font-size:13px;}
+  .item-meta{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.5;}
+  .item-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;}
+  .prov-radicado{font-family:'JetBrains Mono';font-weight:700;font-size:11px;color:var(--teal);}
+  .progress-bar{background:var(--line);border-radius:999px;height:8px;margin:7px 0;}
+  .progress-bar .fill{background:var(--teal);border-radius:999px;height:8px;transition:width .3s;}
+  .risk-chip{display:inline-block;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:700;text-transform:uppercase;}
+  .risk-I{background:#B3261E;color:#fff;}.risk-II{background:#F1660A;color:#fff;}
+  .risk-III{background:#B8860B;color:#fff;}.risk-IV{background:#1A6B4A;color:#fff;}
+  .home-alert{padding:8px 11px;border-radius:8px;margin-bottom:6px;font-size:12.5px;line-height:1.4;}
+  .home-alert.danger{background:var(--danger-soft);border-left:3px solid var(--danger);}
+  .home-alert.warning{background:var(--amber-soft);border-left:3px solid var(--amber);}
+  .home-alert.ok{background:var(--teal-soft);border-left:3px solid var(--teal);}
+  details summary{cursor:pointer;padding:8px 10px;background:var(--teal-soft);border-radius:7px;font-weight:700;font-size:12.5px;margin-bottom:4px;}
+
+  #loginOverlay,#userbar{--ink:#1A1512;--paper-raised:#fff;--paprika:#F1660A;--paprika-dark:#C24E00;--ink-soft:#5A5148;--teal:#1A6B4A;}
+  #loginOverlay{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px;}
+  #loginOverlay .lg-card{background:var(--paper-raised);border-radius:14px;padding:26px 22px;width:100%;max-width:380px;border-top:4px solid var(--paprika);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+  #loginOverlay .lg-eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px;}
+  #loginOverlay h2{font-size:20px;color:var(--ink);margin-bottom:4px;}
+  #loginOverlay .lg-sub{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.45;}
+  #loginOverlay label{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px;}
+  #loginOverlay input{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter';}
+  #loginOverlay input:focus{outline:none;border-color:var(--paprika);}
+  #loginOverlay .lg-btn{width:100%;margin-top:18px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:var(--paprika);color:#fff;cursor:pointer;font-family:'Inter';}
+  #loginOverlay .lg-btn:disabled{opacity:.6;cursor:wait;}
+  #loginOverlay .lg-link{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--paprika-dark);cursor:pointer;background:none;border:none;width:100%;font-family:'Inter';}
+  #loginOverlay .lg-msg{margin-top:12px;font-size:12.5px;min-height:16px;line-height:1.4;}
+  #loginOverlay .lg-msg.err{color:#B3261E;} #loginOverlay .lg-msg.ok{color:var(--teal);}
+  #loginOverlay .lg-legal{margin-top:16px;padding-top:12px;border-top:1px solid #EFE6D6;font-size:10.5px;color:var(--ink-soft);line-height:1.45;}
+  #loginOverlay .lg-wait{text-align:center;color:var(--ink-soft);font-size:13px;padding:10px 0;}
+  #userbar{display:none;margin-top:8px;font-family:'JetBrains Mono';font-size:10px;color:#CBBFAE;align-items:center;gap:10px;flex-wrap:wrap;}
+  #userbar button{font-family:'JetBrains Mono';font-size:10px;background:transparent;color:var(--paprika);border:1px solid var(--paprika);border-radius:999px;padding:3px 10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="lg-card">
+    <div class="lg-eyebrow">Acceso restringido</div>
+    <h2>CARLO'S FRY</h2>
+    <div class="lg-sub">Seguridad y Salud en el Trabajo (SG-SST). Ingresa con tu cuenta autorizada.</div>
+    <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-denied" style="display:none">
+      <div id="lg-denied-msg" class="lg-msg err" style="font-size:14px;line-height:1.5"></div>
+      <button id="lg-out2" class="lg-btn" type="button">Cerrar sesión</button>
+      <a class="lg-link" href="./" style="text-decoration:none">← Volver al portal</a>
+    </div>
+    <div id="lg-form" style="display:none">
+      <label for="lg-email">Correo</label>
+      <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
+      <label for="lg-pass">Contraseña</label>
+      <input id="lg-pass" type="password" autocomplete="current-password">
+      <button id="lg-btn" class="lg-btn" type="button">Ingresar</button>
+      <button id="lg-reset" class="lg-link" type="button">¿Olvidaste tu contraseña?</button>
+      <div id="lg-msg" class="lg-msg"></div>
+      <div class="lg-legal">Información de uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012. Cada acceso y cambio queda registrado en la bitácora.</div>
+    </div>
+  </div>
+</div>
+<header>
+  <div class="ey">Sistema de Gestión — Seguridad y Salud en el Trabajo <a href="./" style="color:#CBBFAE;text-decoration:none;margin-left:10px">← Portal</a></div>
+  <h1>CARLO'S FRY — SG-SST</h1>
+  <div id="userbar"><span id="ub-email"></span><button id="ub-out" type="button">Cerrar sesión</button></div>
+  <div class="sub">Resolución 0312/2019 · Decreto 1072/2015 · GTC-45 · Empresa de preparación de alimentos · Bogotá</div>
+</header>
+<nav class="tabs" id="tabNav">
+  <button data-tab="inicio" class="active">Inicio</button>
+  <button data-tab="estandares">📋 Estándares</button>
+  <button data-tab="peligros">⚠️ Peligros</button>
+  <button data-tab="accidentes">🚨 Accidentes</button>
+  <button data-tab="epp">🦺 EPP</button>
+  <button data-tab="emergencias">🚒 Emergencias</button>
+  <button data-tab="capacitaciones">🎓 Capacitaciones</button>
+  <button data-tab="examenes">🩺 Exámenes</button>
+  <button data-tab="indicadores">📊 Indicadores</button>
+  <button data-tab="politica">📜 Política</button>
+</nav>
+<main id="app"></main>
+<script>
+const PREF='sst-fry-';
+const BLOQUES={
+  estandares:['estandares'],
+  peligros:['peligros'],
+  accidentes:['accidentes','incidentes'],
+  epp:['catalogoEPP','entregasEPP'],
+  emergencias:['planesEmergencia','simulacros'],
+  capacitaciones:['capacitacionesSST'],
+  examenes:['examenesSST'],
+  config:['config','colaboradores','bitacora'],
+};
+
+const uid=()=>'sst'+Date.now()+Math.floor(Math.random()*9999);
+const hoy=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt=n=>Math.round(n||0).toLocaleString('es-CO');
+
+// ── Nube (Firebase) con respaldo local ──
+// Catálogos y configuración: 1 documento por bloque. Registros (accidentes, incidentes, entregas de EPP,
+// simulacros, capacitaciones, exámenes) y bitácora: 1 documento por registro. Se cargan TODOS los registros
+// (el Decreto 1072/2015 exige conservar los documentos del SG-SST por 20 años).
+const COL = 'sg-sst';
+const REC = ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora'];
+const isRec = c => REC.indexOf(c) >= 0;
+let cargaOk = false;              // evita sobrescribir la nube si la carga inicial falló
+const synced = {};                // campo -> Map(id -> json guardado)
+
+window.fbReady = new Promise(function(res){ window.__fbResolve = res; });
+setTimeout(function(){
+  if(!window.__fbAlive){ var o=document.getElementById('loginOverlay'); if(o) o.style.display='none'; window.__fbResolve(null); }
+}, 12000);
+
+function setSyncStatus(estado){
+  var el=document.getElementById('sync-status');
+  if(!el){
+    el=document.createElement('div'); el.id='sync-status';
+    el.style.cssText='position:fixed;bottom:14px;right:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:JetBrains Mono,monospace;z-index:9999;transition:opacity .4s;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none';
+    document.body.appendChild(el);
+  }
+  var cfg={
+    cargando:{bg:'#1A1512',c:'#FFF9F0',t:'⏳ Conectando…'},
+    guardando:{bg:'#B8860B',c:'#fff',t:'⏳ Guardando…'},
+    ok:{bg:'#1A6B4A',c:'#fff',t:'✓ Guardado en nube'},
+    local:{bg:'#B8860B',c:'#fff',t:'⚠ Sin nube: guardado solo en este equipo'},
+    error:{bg:'#B3261E',c:'#fff',t:'✗ Error al guardar'}
+  }[estado]||{bg:'#999',c:'#fff',t:estado};
+  el.style.background=cfg.bg; el.style.color=cfg.c; el.textContent=cfg.t; el.style.opacity='1';
+  if(estado==='ok') setTimeout(function(){ el.style.opacity='0'; },2500);
+}
+
+const serial = r => JSON.stringify(r);
+
+async function commit(fb,ops){
+  for(let i=0;i<ops.length;i+=400){
+    const wb=fb.writeBatch(fb.db);
+    ops.slice(i,i+400).forEach(o=>{ if(o.t==='set') wb.set(o.ref,o.data); else wb.delete(o.ref); });
+    await wb.commit();
+  }
+}
+
+async function syncRecords(fb,campo){
+  const col=COL+'_'+campo;
+  const prev=synced[campo]||(synced[campo]=new Map());
+  const now=new Map(); const ops=[];
+  const yo=window.__user||'', ts=new Date().toISOString();
+  for(const r of state[campo]){
+    if(!r||!r.id) continue;
+    let js=serial(r);
+    if(campo!=='bitacora' && prev.get(r.id)!==js){
+      // trazabilidad: quién creó y quién modificó cada registro
+      if(prev.has(r.id)){
+        const pv=JSON.parse(prev.get(r.id));
+        if(!r.creadoPor && pv.creadoPor){ r.creadoPor=pv.creadoPor; r.creadoEn=pv.creadoEn; }
+        r.modificadoPor=yo; r.modificadoEn=ts;
+      } else { r.creadoPor=yo; r.creadoEn=ts; }
+      js=serial(r);
+    }
+    now.set(r.id,js);
+    if(prev.get(r.id)!==js) ops.push({t:'set',ref:fb.doc(fb.db,col,r.id),data:JSON.parse(js)});
+  }
+  // la bitácora es solo de adición: lo que la app recorta en pantalla se conserva en la nube
+  if(campo!=='bitacora') prev.forEach((js,id)=>{ if(!now.has(id)) ops.push({t:'del',ref:fb.doc(fb.db,col,id)}); });
+  await commit(fb,ops);
+  synced[campo]=now;
+}
+
+async function saveCloud(fb,nombre,campos){
+  const cat={}; campos.filter(c=>!isRec(c)).forEach(c=>{ cat[c]=state[c]; });
+  if(Object.keys(cat).length){
+    const js=JSON.stringify(cat);
+    if(js.length>900000) throw new Error('El bloque '+nombre+' supera el límite de tamaño de Firestore');
+    await fb.setDoc(fb.doc(fb.db,COL,nombre),JSON.parse(js));
+  }
+  for(const c of campos.filter(isRec)) await syncRecords(fb,c);
+  return 'nube';
+}
+function saveLocal(nombre,campos){
+  try{ const o={}; campos.forEach(c=>{ o[c]=state[c]; }); localStorage.setItem(PREF+nombre,JSON.stringify(o)); return 'local'; }
+  catch(e){ console.error('Respaldo local falló',e); return false; }
+}
+async function saveBloque(nombre){
+  const campos=BLOQUES[nombre]; if(!campos) return false;
+  const fb=await window.fbReady;
+  if(fb){
+    if(!cargaOk) return false;    // la carga inicial no terminó bien: no se sobrescribe la nube
+    try{ return await saveCloud(fb,nombre,campos); }
+    catch(e){ console.error('Error guardando en la nube',nombre,e); }
+  }
+  return saveLocal(nombre,campos);
+}
+async function guardar(...nombres){
+  setSyncStatus('guardando');
+  const res=await Promise.all(nombres.map(n=>saveBloque(n)));
+  if(res.some(r=>r===false)){ setSyncStatus('error'); alert('No se pudo guardar. Verifica tu conexión y recarga la página antes de continuar.'); }
+  else if(res.every(r=>r==='nube')) setSyncStatus('ok');
+  else setSyncStatus('local');
+}
+
+async function loadCloud(fb){
+  let hay=false;
+  const keys=Object.keys(BLOQUES);
+  const snaps=await Promise.all(keys.map(k=>fb.getDoc(fb.doc(fb.db,COL,k))));
+  keys.forEach((k,i)=>{
+    if(snaps[i].exists()){ hay=true; const p=snaps[i].data(); BLOQUES[k].forEach(c=>{ if(!isRec(c)&&p[c]!==undefined) state[c]=p[c]; }); }
+  });
+  await Promise.all(REC.map(async c=>{
+    const col=fb.collection(fb.db,COL+'_'+c);
+    const q=(c==='bitacora')?fb.query(col,fb.orderBy('ts','desc'),fb.limit(300)):col;
+    const sn=await fb.getDocs(q);
+    const arr=[]; sn.forEach(d=>arr.push(d.data()));
+    if(c==='bitacora') arr.sort((x,y)=>String(y.ts||'').localeCompare(String(x.ts||'')));
+    else arr.sort((x,y)=>String(x.id).localeCompare(String(y.id)));   // orden de creación (los id llevan la hora)
+    if(arr.length){ hay=true; state[c]=arr; }
+    synced[c]=new Map(arr.map(r=>[r.id,serial(r)]));
+  }));
+  return hay;
+}
+function loadLocal(){
+  let hay=false;
+  Object.keys(BLOQUES).forEach(k=>{
+    try{ const v=localStorage.getItem(PREF+k); if(v){ const p=JSON.parse(v); BLOQUES[k].forEach(c=>{ if(p[c]!==undefined) state[c]=p[c]; }); hay=true; } }catch(e){}
+  });
+  return hay;
+}
+function log(accion,detalle){state.bitacora.unshift({id:uid(),ts:new Date().toISOString(),usuario:window.__user||'',accion,detalle});if(state.bitacora.length>300)state.bitacora.length=300;}
+
+// ══════════════════════════════════════════════
+// SEMILLAS
+// ══════════════════════════════════════════════
+const SEED_EST=[
+  {id:'e1',codigo:'EST-01',nombre:'Afiliación al Sistema de Seguridad Social Integral',descripcion:'Todos los trabajadores afiliados a EPS, ARL y Fondo de Pensiones',peso:25,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e2',codigo:'EST-02',nombre:'Capacitación en Seguridad y Salud en el Trabajo',descripcion:'Al menos una capacitación en SST al año para todos los trabajadores. Incluye manejo de cargas, ergonomía y riesgos de cocina.',peso:15,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e3',codigo:'EST-03',nombre:'Plan de trabajo anual en SST',descripcion:'Documento que define actividades, responsables y cronograma del SG-SST para el año en curso',peso:15,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e4',codigo:'EST-04',nombre:'Evaluaciones médicas ocupacionales',descripcion:'Examen preingreso y periódico para todos los trabajadores. Incluye aptitud para manipulación de alimentos.',peso:10,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e5',codigo:'EST-05',nombre:'Identificación de peligros, evaluación y valoración de riesgos (GTC-45)',descripcion:'Matriz de peligros actualizada al menos una vez al año o ante cambio significativo',peso:15,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e6',codigo:'EST-06',nombre:'Medidas de prevención y control de peligros',descripcion:'Controles establecidos para los peligros identificados: eliminación, sustitución, controles de ingeniería, administrativos y EPP',peso:10,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+  {id:'e7',codigo:'EST-07',nombre:'Plan de prevención, preparación y respuesta ante emergencias',descripcion:'Incluye plan de evacuación, brigadas, equipos (extintores, botiquín, camilla) y simulacros al menos 1 vez por año',peso:10,estado:'Pendiente',responsable:'',fechaObjetivo:'',evidencia:'',observaciones:''},
+];
+
+const SEED_PELIGROS=[
+  {id:'p1',area:'Cocina',peligro:'Quemaduras por contacto con superficies calientes o aceite',tipo:'Físico-Térmico',efecto:'Quemaduras 1er-3er grado',probabilidad:'Alta',consecuencia:'Moderado',nivelRiesgo:'III',controles:'EPP: guantes térmicos, delantal. Capacitación en manejo de equipos calientes.',activo:true},
+  {id:'p2',area:'Cocina',peligro:'Cortaduras por uso de cuchillos y utensilios filosos',tipo:'Mecánico',efecto:'Lesiones en manos',probabilidad:'Alta',consecuencia:'Moderado',nivelRiesgo:'III',controles:'Guantes de malla, técnica de corte segura, capacitación.',activo:true},
+  {id:'p3',area:'General',peligro:'Caídas al mismo nivel por pisos húmedos o resbaladizos',tipo:'Locativo',efecto:'Traumatismos, fracturas',probabilidad:'Alta',consecuencia:'Grave',nivelRiesgo:'II',controles:'Señalización piso húmedo, calzado antideslizante, limpieza inmediata de derrames.',activo:true},
+  {id:'p4',area:'Almacén',peligro:'Sobre esfuerzo por levantamiento manual de cargas',tipo:'Biomecánico',efecto:'Lesiones musculoesqueléticas, lumbalgia',probabilidad:'Media',consecuencia:'Moderado',nivelRiesgo:'III',controles:'Técnica de levantamiento correcto, ayudas mecánicas, límite de 25 kg.',activo:true},
+  {id:'p5',area:'Cocina / Almacén',peligro:'Exposición a productos químicos de limpieza',tipo:'Químico',efecto:'Irritación dérmica, ocular o respiratoria',probabilidad:'Media',consecuencia:'Moderado',nivelRiesgo:'III',controles:'Fichas de seguridad, guantes, tapabocas, almacenamiento adecuado.',activo:true},
+  {id:'p6',area:'General',peligro:'Contacto eléctrico con equipos o instalaciones',tipo:'Eléctrico',efecto:'Electrocución, paro cardiorrespiratorio',probabilidad:'Baja',consecuencia:'Grave',nivelRiesgo:'III',controles:'Mantenimiento preventivo, no operar equipos con manos húmedas, señalización.',activo:true},
+  {id:'p7',area:'General',peligro:'Incendio por aceite caliente, gas o cortocircuito',tipo:'Físico-Incendio',efecto:'Quemaduras, daños a instalaciones, fatalidad',probabilidad:'Baja',consecuencia:'Muy Grave',nivelRiesgo:'II',controles:'Extintores tipo K y ABC, capacitación, plan de evacuación, mantenimiento de instalaciones.',activo:true},
+  {id:'p8',area:'General',peligro:'Carga mental y estrés por alta demanda en horas pico',tipo:'Psicosocial',efecto:'Estrés laboral, errores operativos',probabilidad:'Alta',consecuencia:'Leve',nivelRiesgo:'III',controles:'Distribución equitativa de tareas, pausas activas, comunicación asertiva.',activo:true},
+  {id:'p9',area:'Cocina',peligro:'Exposición a ruido por equipos (campana, freidoras, licuadoras)',tipo:'Físico-Ruido',efecto:'Hipoacusia ocupacional',probabilidad:'Media',consecuencia:'Moderado',nivelRiesgo:'III',controles:'Protección auditiva si ruido >85 dB, mantenimiento de equipos.',activo:true},
+  {id:'p10',area:'Cocina / Almacén',peligro:'Contacto con microorganismos patógenos en alimentos',tipo:'Biológico',efecto:'Infecciones gastrointestinales',probabilidad:'Media',consecuencia:'Moderado',nivelRiesgo:'III',controles:'BPM, lavado de manos, EPP (guantes, tapabocas), controles de temperatura.',activo:true},
+];
+
+const SEED_EPP=[
+  {id:'epp1',nombre:'Guantes de nitrilo (talla M)',descripcion:'Uso en preparación de alimentos y manejo de químicos',stock:20,stockMin:10,unidad:'pares'},
+  {id:'epp2',nombre:'Guantes térmicos',descripcion:'Protección contra quemaduras en cocina',stock:6,stockMin:4,unidad:'pares'},
+  {id:'epp3',nombre:'Delantal de cocina',descripcion:'Protección del cuerpo en cocina',stock:8,stockMin:4,unidad:'unidades'},
+  {id:'epp4',nombre:'Tapabocas desechable',descripcion:'Higiene y protección básica',stock:100,stockMin:50,unidad:'unidades'},
+  {id:'epp5',nombre:'Calzado antideslizante',descripcion:'Prevención de caídas en zonas húmedas',stock:4,stockMin:2,unidad:'pares'},
+  {id:'epp6',nombre:'Tapones auditivos',descripcion:'Protección auditiva en zonas de alto ruido',stock:12,stockMin:6,unidad:'pares'},
+  {id:'epp7',nombre:'Gafas de seguridad',descripcion:'Protección ocular con químicos y vapor',stock:4,stockMin:2,unidad:'unidades'},
+];
+
+const SEED_EMERGENCIAS=[
+  {id:'em1',nombre:'Plan de Evacuación',version:'1.0',descripcion:'Rutas de evacuación, puntos de encuentro, responsables de brigada. Revisado y publicado en cartelera.',vigencia:hoy().slice(0,4)+'-12-31',estado:'Vigente',puntoEncuentro:'Exterior del establecimiento (andén principal)'},
+  {id:'em2',nombre:'Plan contra Incendios',version:'1.0',descripcion:'Procedimiento ante conato de incendio: alarma, evacuación, uso de extintores, llamar al 123.',vigencia:hoy().slice(0,4)+'-12-31',estado:'Vigente',puntoEncuentro:'Exterior — punto de encuentro'},
+  {id:'em3',nombre:'Plan de Primeros Auxilios',version:'1.0',descripcion:'Botiquín con insumos mínimos, personal capacitado en primeros auxilios, procedimiento de llamada a emergencias.',vigencia:hoy().slice(0,4)+'-12-31',estado:'Vigente',puntoEncuentro:''},
+];
+
+const SEED_CONFIG={
+  empresa:'Carlo\'s Fry Fast Food Restaurant S.A.S',
+  nit:'901748322-6',
+  representanteLegal:'Carlos Eduardo Pérez Caicedo',
+  arl:'',
+  eps:'',
+  vigente:true,
+  politicaSST:`POLÍTICA DE SEGURIDAD Y SALUD EN EL TRABAJO
+
+Carlo's Fry Fast Food Restaurant S.A.S., empresa dedicada a la preparación y expendio de alimentos en la ciudad de Bogotá, se compromete a:
+
+1. PROTEGER LA SEGURIDAD Y SALUD de todos sus trabajadores, contratistas y visitantes, mediante la prevención de lesiones y enfermedades de origen laboral.
+
+2. CUMPLIR LA NORMATIVIDAD colombiana vigente en materia de Seguridad y Salud en el Trabajo, incluyendo el Decreto 1072 de 2015 y la Resolución 0312 de 2019.
+
+3. IDENTIFICAR, EVALUAR Y CONTROLAR los peligros y riesgos presentes en todas nuestras actividades, especialmente los asociados al manejo de equipos calientes, productos químicos de limpieza, levantamiento de cargas y riesgo biológico propio de la manipulación de alimentos.
+
+4. PROMOVER LA PARTICIPACIÓN de los trabajadores en el Sistema de Gestión de SST, fomentando la cultura del autocuidado y la comunicación de condiciones inseguras.
+
+5. MEJORAR CONTINUAMENTE el desempeño del SG-SST mediante la revisión periódica de indicadores, la investigación de incidentes y accidentes, y la actualización del sistema.
+
+Esta política es de obligatorio cumplimiento para todos quienes presten servicios en Carlo's Fry.
+
+Bogotá, ${hoy()}
+Carlos Eduardo Pérez Caicedo
+Representante Legal — Carlo's Fry Fast Food Restaurant S.A.S.`,
+};
+
+// ══════════════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════════════
+var state={
+  estandares:SEED_EST.map(e=>({...e})),
+  peligros:SEED_PELIGROS.map(p=>({...p})),
+  accidentes:[], incidentes:[],
+  catalogoEPP:SEED_EPP.map(e=>({...e})),
+  entregasEPP:[],
+  planesEmergencia:SEED_EMERGENCIAS.map(e=>({...e})),
+  simulacros:[],
+  capacitacionesSST:[],
+  examenesSST:[],
+  config:{...SEED_CONFIG},
+  colaboradores:['Carlos Eduardo Pérez Caicedo','Liliana Caicedo Burbano'],
+  bitacora:[],
+};
+
+function norm(){
+  if(!Array.isArray(state.estandares)||!state.estandares.length) state.estandares=SEED_EST.map(e=>({...e}));
+  if(!Array.isArray(state.peligros)||!state.peligros.length) state.peligros=SEED_PELIGROS.map(p=>({...p}));
+  ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[];});
+  if(!Array.isArray(state.catalogoEPP)||!state.catalogoEPP.length) state.catalogoEPP=SEED_EPP.map(e=>({...e}));
+  if(!Array.isArray(state.planesEmergencia)||!state.planesEmergencia.length) state.planesEmergencia=SEED_EMERGENCIAS.map(e=>({...e}));
+  if(!Array.isArray(state.colaboradores)||!state.colaboradores.length) state.colaboradores=['Carlos Eduardo Pérez Caicedo'];
+  if(!state.config||!state.config.empresa) state.config={...SEED_CONFIG};
+}
+
+async function loadData(){
+  norm(); render();
+  setSyncStatus('cargando');
+  try{
+    const fb=await window.fbReady;
+    const hay=fb?await loadCloud(fb):loadLocal();
+    if(fb) cargaOk=true;
+    if(hay){ norm(); render(); }
+    else { await Promise.all(Object.keys(BLOQUES).map(n=>saveBloque(n))); }
+    setSyncStatus(fb?'ok':'local');
+  }catch(e){ console.warn('Error cargando datos',e); setSyncStatus('error'); }
+}
+
+// ══════════════════════════════════════════════
+// UI STATE
+// ══════════════════════════════════════════════
+var activeTab='inicio';
+var subTab={};
+var formActivo=null;
+var editId=null;
+var editDraft=null;
+
+// ══════════════════════════════════════════════
+// RENDER PRINCIPAL
+// ══════════════════════════════════════════════
+function render(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  const app=document.getElementById('app');
+  try{
+    if(formActivo){ app.innerHTML=renderForm(formActivo); wireForm(formActivo); return; }
+    if(activeTab==='inicio') app.innerHTML=renderInicio();
+    else if(activeTab==='estandares') app.innerHTML=renderEstandares();
+    else if(activeTab==='peligros') app.innerHTML=renderPeligros();
+    else if(activeTab==='accidentes') app.innerHTML=renderAccidentes();
+    else if(activeTab==='epp') app.innerHTML=renderEPP();
+    else if(activeTab==='emergencias') app.innerHTML=renderEmergencias();
+    else if(activeTab==='capacitaciones') app.innerHTML=renderCapacitaciones();
+    else if(activeTab==='examenes') app.innerHTML=renderExamenes();
+    else if(activeTab==='indicadores') app.innerHTML=renderIndicadores();
+    else if(activeTab==='politica') app.innerHTML=renderPolitica();
+    wire();
+  }catch(err){
+    app.innerHTML=`<div class="warn-box" style="border-color:var(--danger)">Error: ${esc(err.message)}</div><button class="btn full" onclick="formActivo=null;editId=null;editDraft=null;render()">Volver</button>`;
+    console.error(err);
+  }
+}
+
+// ══════════════════════════════════════════════
+// INICIO — DASHBOARD SST
+// ══════════════════════════════════════════════
+function renderInicio(){
+  const h=hoy(); const anio=h.slice(0,4);
+  const cumple=state.estandares.filter(e=>e.estado==='Cumple').length;
+  const pctEst=Math.round(cumple/state.estandares.length*100);
+  const accsAnio=state.accidentes.filter(a=>(a.fecha||'').startsWith(anio));
+  const incAnio=state.incidentes.filter(i=>(i.fecha||'').startsWith(anio));
+  const accGraves=accsAnio.filter(a=>a.gravedad==='Grave'||a.gravedad==='Mortal').length;
+  const diasPerdidos=accsAnio.reduce((s,a)=>s+(Number(a.diasPerdidos)||0),0);
+  const eppBajoStock=state.catalogoEPP.filter(e=>e.stock<=e.stockMin);
+  const estPend=state.estandares.filter(e=>e.estado==='Pendiente');
+  const simsPendientes=state.planesEmergencia.filter(p=>!state.simulacros.some(s=>s.planId===p.id&&(s.fecha||'').startsWith(anio)));
+  const examVenc=state.examenesSST.filter(e=>{ if(!e.fechaVencimiento) return false; return new Date(e.fechaVencimiento+'T00:00:00')<new Date(); });
+
+  const alertas=[
+    ...(accGraves?[{cls:'danger',msg:`🚨 ${accGraves} accidente(s) grave(s) o mortal(es) en el año — acción inmediata requerida`}]:[]),
+    ...(eppBajoStock.length?[{cls:'warning',msg:`🦺 ${eppBajoStock.length} EPP con stock bajo o agotado: ${eppBajoStock.map(e=>e.nombre).join(', ')}`}]:[]),
+    ...(examVenc.length?[{cls:'warning',msg:`🩺 ${examVenc.length} examen(es) médico(s) vencido(s)`}]:[]),
+    ...(estPend.length?[{cls:'warning',msg:`📋 ${estPend.length} estándar(es) mínimo(s) pendiente(s) de Resolución 0312/2019`}]:[]),
+    ...(!accGraves&&!eppBajoStock.length&&!examVenc.length&&!estPend.length?[{cls:'ok',msg:'✅ Sin alertas críticas activas — SG-SST bajo control'}]:[]),
+  ];
+
+  return `
+    <div class="card" style="border-left:4px solid var(--teal)">
+      <h3 style="margin:0 0 8px;font-family:'Fraunces'">Dashboard SST — ${h}</h3>
+      ${alertas.map(a=>`<div class="home-alert ${a.cls}">${esc(a.msg)}</div>`).join('')}
+    </div>
+    <div class="stat-row">
+      <div class="stat ${pctEst===100?'ok':pctEst>=60?'warning':'danger'}"><div class="n">${pctEst}%</div><div class="l">Estándares 0312</div></div>
+      <div class="stat ${accsAnio.length===0?'ok':'danger'}"><div class="n">${accsAnio.length}</div><div class="l">Accidentes año</div></div>
+      <div class="stat warning"><div class="n">${incAnio.length}</div><div class="l">Incidentes año</div></div>
+      <div class="stat"><div class="n">${diasPerdidos}</div><div class="l">Días perdidos</div></div>
+    </div>
+    <div class="progress-bar"><div class="fill" style="width:${pctEst}%"></div></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:13px">Acciones rápidas</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn accent" data-open-form="accidente">🚨 Registrar accidente</button>
+        <button class="btn amber" data-open-form="incidente">⚠️ Registrar incidente</button>
+        <button class="btn sec" data-open-form="entregaEPP">🦺 Entregar EPP</button>
+        <button class="btn sec" onclick="exportarExcelSST()">📊 Excel SST</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:13px">Última actividad</h3>
+      ${state.bitacora.slice(0,4).map(b=>`<div class="item-row"><div class="item-meta" style="font-size:11px">${b.ts.slice(0,16).replace('T',' ')} — ${esc(b.accion)}: ${esc(b.detalle)}</div></div>`).join('')||'<div class="empty">Sin actividad aún.</div>'}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// ESTÁNDARES MÍNIMOS (Res. 0312/2019)
+// ══════════════════════════════════════════════
+function stampCls(estado){ return estado==='Cumple'?'ok':estado==='En proceso'?'warning':estado==='No aplica'?'ink':'danger'; }
+
+function renderEstandares(){
+  const cumple=state.estandares.filter(e=>e.estado==='Cumple');
+  const pct=Math.round(cumple.reduce((a,e)=>a+e.peso,0)/state.estandares.reduce((a,e)=>a+e.peso,0)*100);
+  const rows=state.estandares.map(e=>`
+    <div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="prov-radicado">${esc(e.codigo)} · ${e.peso}%</div>
+          <div class="item-title">${esc(e.nombre)}</div>
+          <div class="item-meta">${esc(e.descripcion)}</div>
+          ${e.responsable?`<div class="item-meta">Responsable: ${esc(e.responsable)}${e.fechaObjetivo?' · Objetivo: '+e.fechaObjetivo:''}</div>`:''}
+          ${e.evidencia?`<div class="item-meta">Evidencia: ${esc(e.evidencia)}</div>`:''}
+        </div>
+        <span class="stamp ${stampCls(e.estado)}">${esc(e.estado)}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-est-edit="${e.id}">Actualizar</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="info-box">7 Estándares Mínimos para empresas de 1–10 trabajadores — <strong>Resolución 0312 de 2019</strong>. Puntaje mínimo aprobatorio: <strong>85%</strong>.</div>
+    <div class="stat-row">
+      <div class="stat ${pct>=85?'ok':'danger'}"><div class="n">${pct}%</div><div class="l">Puntaje ponderado</div></div>
+      <div class="stat ok"><div class="n">${cumple.length}</div><div class="l">Cumplen</div></div>
+      <div class="stat danger"><div class="n">${state.estandares.filter(e=>e.estado==='Pendiente').length}</div><div class="l">Pendientes</div></div>
+    </div>
+    <div class="progress-bar"><div class="fill" style="width:${pct}%;background:${pct>=85?'var(--teal)':'var(--danger)'}"></div></div>
+    ${pct<85?`<div class="warn-box">⚠️ Puntaje inferior al mínimo de 85%. La empresa puede ser objeto de sanciones por parte del Ministerio de Trabajo.</div>`:''}
+    <div class="card">${rows}</div>`;
+}
+
+function renderEstEditForm(id){
+  const est=state.estandares.find(e=>e.id===id);
+  if(!est){editId=null;return renderEstandares();}
+  if(!editDraft) editDraft={...est};
+  const colabs=state.colaboradores.map(c=>`<option value="${esc(c)}" ${editDraft.responsable===c?'selected':''}>${esc(c)}</option>`).join('');
+  return `<div class="card">
+    <h3 style="margin-top:0">${esc(est.codigo)} — ${esc(est.nombre)}</h3>
+    <div class="info-box">${esc(est.descripcion)}</div>
+    <label>Estado de cumplimiento</label>
+    <select id="ee-estado">${['Pendiente','En proceso','Cumple','No aplica'].map(s=>`<option ${editDraft.estado===s?'selected':''}>${s}</option>`).join('')}</select>
+    <label>Responsable</label>
+    <select id="ee-resp"><option value="">Selecciona…</option>${colabs}</select>
+    <label>Fecha objetivo</label><input id="ee-fecha" type="date" value="${editDraft.fechaObjetivo}">
+    <label>Descripción de la evidencia</label>
+    <textarea id="ee-evidencia" rows="2">${esc(editDraft.evidencia)}</textarea>
+    <label>Observaciones</label>
+    <textarea id="ee-obs" rows="2">${esc(editDraft.observaciones)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="ee-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="ee-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// MATRIZ DE PELIGROS (GTC-45)
+// ══════════════════════════════════════════════
+function renderPeligros(){
+  const st=subTab.peligros||'matriz';
+  if(st==='nuevo') return renderPeligroForm();
+  const activos=state.peligros.filter(p=>p.activo!==false);
+  const riesgosI=activos.filter(p=>p.nivelRiesgo==='I').length;
+  const riesgosII=activos.filter(p=>p.nivelRiesgo==='II').length;
+  const rows=activos.map(p=>`
+    <div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="prov-radicado">${esc(p.area)} · ${esc(p.tipo)}</div>
+          <div class="item-title">${esc(p.peligro)}</div>
+          <div class="item-meta">Efecto: ${esc(p.efecto)}<br>Probabilidad: ${esc(p.probabilidad)} · Consecuencia: ${esc(p.consecuencia)}</div>
+          ${p.controles?`<div class="item-meta">✅ ${esc(p.controles)}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="risk-chip risk-${p.nivelRiesgo}">Nivel ${p.nivelRiesgo}</span>
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-peligro-edit="${p.id}">Editar</button>
+        <button class="btn danger" data-peligro-del="${p.id}">Archivar</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="subnav">
+      <button class="active" data-sub="peligros:matriz">Matriz de Peligros</button>
+      <button data-sub="peligros:nuevo">+ Nuevo peligro</button>
+    </div>
+    <div class="info-box">Metodología <strong>GTC-45</strong>. Niveles: <span class="risk-chip risk-I">I Inaceptable</span> <span class="risk-chip risk-II">II Crítico</span> <span class="risk-chip risk-III">III Aceptable c/control</span> <span class="risk-chip risk-IV">IV Aceptable</span></div>
+    <div class="stat-row">
+      <div class="stat danger"><div class="n">${riesgosI}</div><div class="l">Nivel I</div></div>
+      <div class="stat warning"><div class="n">${riesgosII}</div><div class="l">Nivel II</div></div>
+      <div class="stat"><div class="n">${activos.length}</div><div class="l">Total peligros</div></div>
+    </div>
+    <div class="card">${rows||'<div class="empty">Sin peligros registrados.</div>'}</div>`;
+}
+
+function renderPeligroForm(){
+  const edit=editId?state.peligros.find(p=>p.id===editId):null;
+  if(!editDraft) editDraft=edit?{...edit}:{area:'Cocina',peligro:'',tipo:'Físico-Térmico',efecto:'',probabilidad:'Media',consecuencia:'Moderado',nivelRiesgo:'III',controles:'',activo:true};
+  const tiposPeligro=['Físico-Térmico','Físico-Ruido','Físico-Vibración','Mecánico','Eléctrico','Locativo','Biomecánico','Químico','Biológico','Psicosocial','Físico-Incendio','Natural'];
+  const consecsNR={Negligible:{Baja:'IV',Media:'IV',Alta:'III'},Leve:{Baja:'IV',Media:'III',Alta:'III'},Moderado:{Baja:'III',Media:'III',Alta:'II'},Grave:{Baja:'III',Media:'II',Alta:'I'},'Muy Grave':{Baja:'II',Media:'I',Alta:'I'}};
+  const nr=(consecsNR[editDraft.consecuencia]||{})[editDraft.probabilidad]||'III';
+  editDraft.nivelRiesgo=nr;
+  return `<div class="card">
+    <h3 style="margin-top:0">${edit?'Editar':'Nuevo'} peligro — GTC-45</h3>
+    <div class="field-row">
+      <div><label>Área</label><input id="pg-area" type="text" value="${esc(editDraft.area)}"></div>
+      <div><label>Tipo de peligro</label><select id="pg-tipo">${tiposPeligro.map(t=>`<option ${editDraft.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <label>Descripción del peligro / fuente</label><textarea id="pg-peligro" rows="2">${esc(editDraft.peligro)}</textarea>
+    <label>Efecto posible en la salud</label><input id="pg-efecto" type="text" value="${esc(editDraft.efecto)}">
+    <div class="field-row">
+      <div><label>Probabilidad</label><select id="pg-prob">${['Baja','Media','Alta'].map(v=>`<option ${editDraft.probabilidad===v?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label>Consecuencia</label><select id="pg-cons">${['Negligible','Leve','Moderado','Grave','Muy Grave'].map(v=>`<option ${editDraft.consecuencia===v?'selected':''}>${v}</option>`).join('')}</select></div>
+    </div>
+    <div style="margin:8px 0;text-align:center"><span class="risk-chip risk-${nr}" style="font-size:14px;padding:4px 14px">Nivel de Riesgo: ${nr}</span></div>
+    <label>Controles existentes (EPC + EPP + Administrativos)</label><textarea id="pg-controles" rows="3">${esc(editDraft.controles)}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="pg-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="pg-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// ACCIDENTES E INCIDENTES
+// ══════════════════════════════════════════════
+function renderAccidentes(){
+  const st=subTab.accidentes||'accidentes';
+  if(st==='incidentes') return renderIncidentesTab();
+  const rows=state.accidentes.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(a=>`
+    <div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="prov-radicado">ACC-${(a.numero||'').toString().padStart(3,'0')} · ${a.fecha}</div>
+          <div class="item-title">${esc(a.trabajador)}</div>
+          <div class="item-meta">${esc(a.descripcion)} · Días perdidos: ${a.diasPerdidos||0}</div>
+          ${a.causaInmediata?`<div class="item-meta">Causa: ${esc(a.causaInmediata)}</div>`:''}
+        </div>
+        <span class="stamp ${a.gravedad==='Leve'?'ok':a.gravedad==='Grave'?'warning':'danger'}">${esc(a.gravedad)}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-acc-edit="${a.id}">Ver / Editar</button>
+        <button class="btn danger" data-acc-del="${a.id}">Eliminar</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="subnav">
+      <button class="active" data-sub="accidentes:accidentes">Accidentes</button>
+      <button data-sub="accidentes:incidentes">Incidentes</button>
+    </div>
+    <div class="warn-box">Todo accidente de trabajo debe reportarse a la ARL dentro de las <strong>48 horas</strong> siguientes. Los incidentes sin incapacidad también deben investigarse.</div>
+    <div class="stat-row">
+      <div class="stat danger"><div class="n">${state.accidentes.length}</div><div class="l">Total accidentes</div></div>
+      <div class="stat warning"><div class="n">${state.accidentes.reduce((s,a)=>s+(Number(a.diasPerdidos)||0),0)}</div><div class="l">Días perdidos</div></div>
+    </div>
+    <button class="btn full accent" data-open-form="accidente">+ Registrar accidente de trabajo</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin accidentes registrados.</div>'}</div>`;
+}
+
+function renderIncidentesTab(){
+  const rows=state.incidentes.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(inc=>`
+    <div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="prov-radicado">INC-${(inc.numero||'').toString().padStart(3,'0')} · ${inc.fecha}</div>
+          <div class="item-title">${esc(inc.trabajador)}</div>
+          <div class="item-meta">${esc(inc.descripcion)}</div>
+          ${inc.accionCorrectiva?`<div class="item-meta">Acción: ${esc(inc.accionCorrectiva)}</div>`:''}
+        </div>
+        <span class="stamp warning">Incidente</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-inc-edit="${inc.id}">Ver / Editar</button>
+        <button class="btn danger" data-inc-del="${inc.id}">Eliminar</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="subnav">
+      <button data-sub="accidentes:accidentes">Accidentes</button>
+      <button class="active" data-sub="accidentes:incidentes">Incidentes</button>
+    </div>
+    <button class="btn full accent" data-open-form="incidente">+ Registrar incidente</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin incidentes registrados.</div>'}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// EPP
+// ══════════════════════════════════════════════
+function renderEPP(){
+  const st=subTab.epp||'catalogo';
+  if(st==='entregas') return renderEntregasEPP();
+  const rows=state.catalogoEPP.map(e=>{
+    const bajStock=e.stock<=e.stockMin;
+    return `<div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(e.nombre)}</div>
+          <div class="item-meta">${esc(e.descripcion)}</div>
+          <div class="item-meta">Stock actual: <strong>${e.stock} ${esc(e.unidad)}</strong> · Mínimo: ${e.stockMin} ${esc(e.unidad)}</div>
+        </div>
+        <span class="stamp ${bajStock?'danger':'ok'}">${bajStock?'Stock bajo':'OK'}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-epp-edit="${e.id}" style="padding:4px 9px;font-size:11px">Ajustar stock</button>
+        <button class="btn accent" data-epp-entregar="${e.id}" style="padding:4px 9px;font-size:11px">Entregar</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="subnav">
+      <button class="active" data-sub="epp:catalogo">Inventario EPP</button>
+      <button data-sub="epp:entregas">Entregas</button>
+    </div>
+    <div class="info-box">El empleador debe suministrar gratuitamente los EPP necesarios y garantizar su reposición. Registra cada entrega para tener trazabilidad.</div>
+    <div class="stat-row">
+      <div class="stat danger"><div class="n">${state.catalogoEPP.filter(e=>e.stock<=e.stockMin).length}</div><div class="l">Bajo stock</div></div>
+      <div class="stat"><div class="n">${state.catalogoEPP.length}</div><div class="l">Tipos de EPP</div></div>
+    </div>
+    <button class="btn full" data-open-form="nuevoEPP">+ Agregar tipo de EPP</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin EPP registrados.</div>'}</div>`;
+}
+
+function renderEntregasEPP(){
+  const rows=state.entregasEPP.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,50).map(e=>{
+    const epp=state.catalogoEPP.find(x=>x.id===e.eppId);
+    return `<div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(epp?epp.nombre:e.eppNombre||'—')}</div>
+          <div class="item-meta">${e.fecha} · ${esc(e.trabajador)} · Cantidad: ${e.cantidad} ${esc(epp?epp.unidad:'')}</div>
+        </div>
+        <span class="stamp ok">Entregado</span>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="subnav">
+      <button data-sub="epp:catalogo">Inventario EPP</button>
+      <button class="active" data-sub="epp:entregas">Entregas</button>
+    </div>
+    <button class="btn full accent" data-open-form="entregaEPP">+ Registrar entrega de EPP</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin entregas registradas.</div>'}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// EMERGENCIAS
+// ══════════════════════════════════════════════
+function renderEmergencias(){
+  const anio=hoy().slice(0,4);
+  const planesHtml=state.planesEmergencia.map(p=>{
+    const simPlan=state.simulacros.filter(s=>s.planId===p.id&&(s.fecha||'').startsWith(anio));
+    return `<div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(p.nombre)}</div>
+          <div class="item-meta">v${p.version} · Vigencia: ${p.vigencia||'—'} · Simulacros año: ${simPlan.length}</div>
+          ${p.descripcion?`<div class="item-meta">${esc(p.descripcion)}</div>`:''}
+          ${p.puntoEncuentro?`<div class="item-meta">📍 Punto encuentro: ${esc(p.puntoEncuentro)}</div>`:''}
+        </div>
+        <span class="stamp ${p.estado==='Vigente'?'ok':'warning'}">${esc(p.estado)}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-emerg-edit="${p.id}" style="padding:4px 9px;font-size:11px">Editar plan</button>
+        <button class="btn accent" data-emerg-simular="${p.id}" style="padding:4px 9px;font-size:11px">+ Registrar simulacro</button>
+      </div>
+    </div>`;
+  }).join('');
+  const simsHtml=state.simulacros.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,10).map(s=>{
+    const plan=state.planesEmergencia.find(p=>p.id===s.planId);
+    return `<div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(plan?plan.nombre:'—')} — ${s.fecha}</div>
+          <div class="item-meta">Participantes: ${s.participantes||'—'} · Duración: ${s.duracion||'—'} min<br>${esc(s.observaciones||'')}</div>
+        </div>
+        <span class="stamp ok">Realizado</span>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="info-box">El plan de emergencias debe incluir evacuación, manejo de incendios y primeros auxilios. Se requiere al menos <strong>1 simulacro por año</strong>.</div>
+    <h3 style="margin-bottom:8px;font-size:13px">Planes de emergencia</h3>
+    <div class="card">${planesHtml||'<div class="empty">Sin planes.</div>'}</div>
+    <h3 style="margin:12px 0 8px;font-size:13px">Simulacros realizados</h3>
+    <div class="card">${simsHtml||'<div class="empty">Sin simulacros registrados.</div>'}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// CAPACITACIONES SST
+// ══════════════════════════════════════════════
+function renderCapacitaciones(){
+  const rows=state.capacitacionesSST.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(c=>`
+    <div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(c.tema)}</div>
+          <div class="item-meta">${c.fecha} · ${c.duracion||'—'} horas · Instructor: ${esc(c.instructor||'—')}</div>
+          <div class="item-meta">Asistentes: ${esc(c.asistentes||'—')}</div>
+          ${c.observaciones?`<div class="item-meta">${esc(c.observaciones)}</div>`:''}
+        </div>
+        <span class="stamp ok">${c.asistentesN||'—'} pers.</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-cap-edit="${c.id}">Editar</button>
+        <button class="btn danger" data-cap-del="${c.id}">Eliminar</button>
+      </div>
+    </div>`).join('');
+  const temas=['Manejo seguro de equipos de cocina','Prevención de caídas y accidentes','Uso correcto de EPP','Manejo de sustancias químicas','Primeros auxilios','Plan de emergencias y evacuación','Riesgo biológico y BPM','Ergonomía y pausas activas','Acoso laboral — Ley 1010/2006','Política de SST'];
+  const temasOpts=temas.map(t=>`<option>${t}</option>`).join('');
+  return `
+    <div class="info-box">Las capacitaciones en SST son parte del <strong>Estándar 02</strong> de la Resolución 0312. Debe realizarse mínimo <strong>1 capacitación por año</strong> en el marco del SG-SST.</div>
+    <button class="btn full accent" data-open-form="capacitacionSST">+ Registrar capacitación SST</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin capacitaciones SST registradas.</div>'}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// EXÁMENES MÉDICOS
+// ══════════════════════════════════════════════
+function renderExamenes(){
+  const hoyDate=new Date(); const h=hoy();
+  const rows=state.examenesSST.slice().sort((a,b)=>(a.fechaVencimiento||'9999').localeCompare(b.fechaVencimiento||'9999')).map(e=>{
+    const diff=e.fechaVencimiento?Math.floor((new Date(e.fechaVencimiento+'T00:00:00')-hoyDate)/86400000):null;
+    const cls=diff===null?'ink':diff<0?'danger':diff<=60?'warning':'ok';
+    return `<div class="item-row">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${esc(e.trabajador)}</div>
+          <div class="item-meta">${esc(e.tipo)} · Fecha: ${e.fecha||'—'} · Vencimiento: ${e.fechaVencimiento||'—'}</div>
+          ${e.aptitud?`<div class="item-meta">Aptitud: <strong>${esc(e.aptitud)}</strong></div>`:''}
+          ${e.observaciones?`<div class="item-meta">${esc(e.observaciones)}</div>`:''}
+        </div>
+        <span class="stamp ${cls}">${diff===null?'Sin fecha':diff<0?'Vencido':diff<=60?diff+'d':'Vigente'}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn sec" data-exam-edit="${e.id}">Editar</button>
+        <button class="btn danger" data-exam-del="${e.id}">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="info-box">Incluye exámenes de preingreso, periódicos y de egreso. Para manipuladores de alimentos, el certificado médico de aptitud es obligatorio según la Resolución 2674/2013.</div>
+    <div class="stat-row">
+      <div class="stat danger"><div class="n">${state.examenesSST.filter(e=>e.fechaVencimiento&&new Date(e.fechaVencimiento+'T00:00:00')<hoyDate).length}</div><div class="l">Vencidos</div></div>
+      <div class="stat warning"><div class="n">${state.examenesSST.filter(e=>{ if(!e.fechaVencimiento) return false; const d=Math.floor((new Date(e.fechaVencimiento+'T00:00:00')-hoyDate)/86400000); return d>=0&&d<=60; }).length}</div><div class="l">Próximos 60d</div></div>
+      <div class="stat"><div class="n">${state.examenesSST.length}</div><div class="l">Total</div></div>
+    </div>
+    <button class="btn full accent" data-open-form="examenSST">+ Registrar examen médico</button>
+    <div class="card" style="margin-top:10px">${rows||'<div class="empty">Sin exámenes registrados.</div>'}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// INDICADORES SST
+// ══════════════════════════════════════════════
+function renderIndicadores(){
+  const anio=hoy().slice(0,4);
+  const accsAnio=state.accidentes.filter(a=>(a.fecha||'').startsWith(anio));
+  const diasPerdidos=accsAnio.reduce((s,a)=>s+(Number(a.diasPerdidos)||0),0);
+  // Suponer 200 trabajadores·hora/mes para 4 empleados promedio (4 × 8h × 25d × 12m = 9600 HHT/año)
+  const HHT=9600;
+  const IF=HHT>0?Math.round((accsAnio.length*1000000)/HHT):0; // índice de frecuencia (por millón de HHT)
+  const IS=HHT>0?Math.round((diasPerdidos*1000000)/HHT):0; // índice de severidad (por millón de HHT)
+  const ILI=accsAnio.length>0?Math.round(diasPerdidos/accsAnio.length):0; // índice de lesiones incapacitantes
+
+  const cumple=state.estandares.filter(e=>e.estado==='Cumple');
+  const pct=state.estandares.length?Math.round(cumple.reduce((a,e)=>a+e.peso,0)/state.estandares.reduce((a,e)=>a+e.peso,0)*100):0;
+
+  return `
+    <div class="info-box">Indicadores según <strong>Decreto 1072/2015 Art. 2.2.4.6.20</strong>. HHT estimadas: ${HHT.toLocaleString('es-CO')} para el año ${anio}.</div>
+    <h3 style="margin-bottom:8px;font-size:13px">Indicadores de resultado — ${anio}</h3>
+    <div class="stat-row">
+      <div class="stat ${accsAnio.length===0?'ok':'danger'}"><div class="n">${accsAnio.length}</div><div class="l">Accidentes año</div></div>
+      <div class="stat warning"><div class="n">${state.incidentes.filter(i=>(i.fecha||'').startsWith(anio)).length}</div><div class="l">Incidentes año</div></div>
+      <div class="stat danger"><div class="n">${diasPerdidos}</div><div class="l">Días perdidos</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat ${IF===0?'ok':'danger'}"><div class="n">${IF}</div><div class="l">IF (×10⁶ HHT)</div></div>
+      <div class="stat warning"><div class="n">${IS}</div><div class="l">IS (×10⁶ HHT)</div></div>
+      <div class="stat"><div class="n">${ILI}</div><div class="l">ILI (d/acc)</div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.7">
+        <b>IF (Índice de Frecuencia):</b> Número de accidentes por millón de horas hombre trabajadas.<br>
+        <b>IS (Índice de Severidad):</b> Días perdidos por millón de horas hombre trabajadas.<br>
+        <b>ILI (Índice de Lesiones Incapacitantes):</b> Promedio de días perdidos por accidente.<br>
+        <b>HHT estimadas:</b> Basadas en 4 colaboradores × 8h × 25 días × 12 meses. Ajusta en Configuración.
+      </div>
+    </div>
+    <h3 style="margin:12px 0 8px;font-size:13px">Indicadores de proceso</h3>
+    <div class="stat-row">
+      <div class="stat ${pct>=85?'ok':'danger'}"><div class="n">${pct}%</div><div class="l">Estándares 0312</div></div>
+      <div class="stat"><div class="n">${state.capacitacionesSST.filter(c=>(c.fecha||'').startsWith(anio)).length}</div><div class="l">Capacitaciones año</div></div>
+      <div class="stat"><div class="n">${state.simulacros.filter(s=>(s.fecha||'').startsWith(anio)).length}</div><div class="l">Simulacros año</div></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// POLÍTICA SST
+// ══════════════════════════════════════════════
+function renderPolitica(){
+  if(subTab.politica==='editar') return renderPoliticaEditor();
+  return `
+    <div class="info-box">La política de SST debe estar firmada por la Gerencia, publicada en un lugar visible y comunicada a todos los trabajadores.</div>
+    <div class="card">
+      <pre style="font-family:'Inter';font-size:12.5px;white-space:pre-wrap;line-height:1.7">${esc(state.config.politicaSST||'Sin política definida.')}</pre>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn sec" data-sub="politica:editar">✏️ Editar política</button>
+      <button class="btn accent" onclick="imprimirPolitica()">🖨️ Imprimir</button>
+    </div>`;
+}
+
+function renderPoliticaEditor(){
+  return `<div class="card">
+    <h3 style="margin-top:0">Editar Política SST</h3>
+    <textarea id="pol-texto" rows="16" style="font-size:12.5px">${esc(state.config.politicaSST||'')}</textarea>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn sec" data-sub="politica:ver" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="pol-guardar" style="flex:1">Guardar política</button>
+    </div>
+  </div>`;
+}
+
+function imprimirPolitica(){
+  const printDiv=document.createElement('div');
+  printDiv.id='printable';
+  printDiv.style.cssText='position:fixed;top:0;left:0;width:100%;background:white;padding:20pt;z-index:9999;font-family:Arial;font-size:11pt';
+  printDiv.innerHTML=`<h2 style="text-align:center">POLÍTICA DE SEGURIDAD Y SALUD EN EL TRABAJO</h2><h3 style="text-align:center">Carlo's Fry Fast Food Restaurant S.A.S.</h3><pre style="white-space:pre-wrap;font-family:Arial;font-size:11pt;line-height:1.6;margin-top:20pt">${esc(state.config.politicaSST)}</pre>`;
+  document.body.appendChild(printDiv);
+  setTimeout(()=>{ window.print(); document.body.removeChild(printDiv); },200);
+}
+
+// ══════════════════════════════════════════════
+// FORMULARIOS GENÉRICOS
+// ══════════════════════════════════════════════
+function renderForm(tipo){
+  const edit=editId?getEditObj(tipo,editId):null;
+  if(!editDraft) editDraft=edit?{...edit}:defaultDraft(tipo);
+  const colabs=state.colaboradores.map(c=>`<option value="${esc(c)}" ${(editDraft.trabajador||editDraft.responsable||'')==c?'selected':''}>${esc(c)}</option>`).join('');
+  const epps=state.catalogoEPP.map(e=>`<option value="${e.id}" ${editDraft.eppId===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('');
+
+  if(tipo==='accidente') return `<div class="card">
+    <h3 style="margin-top:0">${editId?'Editar':'Registrar'} accidente de trabajo</h3>
+    <div class="warn-box">Reportar a la ARL en las 48 horas siguientes. Conservar el registro para el FURAT.</div>
+    <label>Trabajador accidentado</label><select id="f-trabajador"><option value="">Selecciona…</option>${colabs}</select>
+    <label>O escribe el nombre</label><input id="f-trabajador-libre" type="text" value="${esc(editDraft.trabajadorLibre||'')}">
+    <div class="field-row">
+      <div><label>Fecha del accidente</label><input id="f-fecha" type="date" value="${editDraft.fecha}"></div>
+      <div><label>Hora</label><input id="f-hora" type="time" value="${editDraft.hora||''}"></div>
+    </div>
+    <label>Descripción del accidente</label><textarea id="f-descripcion" rows="3">${esc(editDraft.descripcion)}</textarea>
+    <label>Parte del cuerpo afectada</label><input id="f-parteAfectada" type="text" value="${esc(editDraft.parteAfectada||'')}">
+    <div class="field-row">
+      <div><label>Gravedad</label><select id="f-gravedad">${['Leve','Moderado','Grave','Mortal'].map(g=>`<option ${editDraft.gravedad===g?'selected':''}>${g}</option>`).join('')}</select></div>
+      <div><label>Días perdidos</label><input id="f-diasPerdidos" type="number" min="0" value="${editDraft.diasPerdidos||0}"></div>
+    </div>
+    <label>Causa inmediata</label><input id="f-causaInmediata" type="text" value="${esc(editDraft.causaInmediata||'')}">
+    <label>Causa básica / factor contribuyente</label><input id="f-causaBasica" type="text" value="${esc(editDraft.causaBasica||'')}">
+    <label>Acciones correctivas</label><textarea id="f-accionCorrectiva" rows="2">${esc(editDraft.accionCorrectiva||'')}</textarea>
+    <label>¿Reportado a la ARL?</label><select id="f-reportadoARL"><option value="true" ${editDraft.reportadoARL?'selected':''}>Sí</option><option value="false" ${!editDraft.reportadoARL?'selected':''}>No</option></select>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+
+  if(tipo==='incidente') return `<div class="card">
+    <h3 style="margin-top:0">${editId?'Editar':'Registrar'} incidente</h3>
+    <label>Trabajador involucrado</label><select id="f-trabajador"><option value="">Selecciona…</option>${colabs}</select>
+    <label>O escribe el nombre</label><input id="f-trabajador-libre" type="text" value="${esc(editDraft.trabajadorLibre||'')}">
+    <div class="field-row">
+      <div><label>Fecha</label><input id="f-fecha" type="date" value="${editDraft.fecha}"></div>
+      <div><label>Hora</label><input id="f-hora" type="time" value="${editDraft.hora||''}"></div>
+    </div>
+    <label>Descripción del incidente</label><textarea id="f-descripcion" rows="3">${esc(editDraft.descripcion)}</textarea>
+    <label>¿Qué pudo haber ocurrido (accidente potencial)?</label><textarea id="f-potencial" rows="2">${esc(editDraft.potencial||'')}</textarea>
+    <label>Acción correctiva tomada</label><textarea id="f-accionCorrectiva" rows="2">${esc(editDraft.accionCorrectiva||'')}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+
+  if(tipo==='entregaEPP'||tipo==='entregaEPPfromCat') return `<div class="card">
+    <h3 style="margin-top:0">Registrar entrega de EPP</h3>
+    <label>EPP entregado</label><select id="f-eppId"><option value="">Selecciona…</option>${epps}</select>
+    <div class="field-row">
+      <div><label>Trabajador receptor</label><select id="f-trabajador"><option value="">Selecciona…</option>${colabs}</select></div>
+      <div><label>O escribe el nombre</label><input id="f-trabajador-libre" type="text" value="${esc(editDraft.trabajadorLibre||'')}"></div>
+    </div>
+    <div class="field-row">
+      <div><label>Fecha entrega</label><input id="f-fecha" type="date" value="${editDraft.fecha}"></div>
+      <div><label>Cantidad</label><input id="f-cantidad" type="number" min="1" value="${editDraft.cantidad||1}"></div>
+    </div>
+    <label>Observaciones</label><input id="f-obs" type="text" value="${esc(editDraft.obs||'')}">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Guardar entrega</button>
+    </div>
+  </div>`;
+
+  if(tipo==='nuevoEPP') return `<div class="card">
+    <h3 style="margin-top:0">Agregar tipo de EPP</h3>
+    <label>Nombre del EPP</label><input id="f-nombre" type="text" value="${esc(editDraft.nombre||'')}">
+    <label>Descripción / uso</label><input id="f-descripcion" type="text" value="${esc(editDraft.descripcion||'')}">
+    <div class="field-row">
+      <div><label>Stock actual</label><input id="f-stock" type="number" min="0" value="${editDraft.stock||0}"></div>
+      <div><label>Stock mínimo</label><input id="f-stockMin" type="number" min="0" value="${editDraft.stockMin||5}"></div>
+      <div><label>Unidad</label><input id="f-unidad" type="text" value="${esc(editDraft.unidad||'unidades')}"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Guardar</button>
+    </div>
+  </div>`;
+
+  if(tipo==='capacitacionSST') return `<div class="card">
+    <h3 style="margin-top:0">Registrar capacitación SST</h3>
+    <label>Tema</label><input id="f-tema" type="text" value="${esc(editDraft.tema||'')}" placeholder="Ej: Manejo seguro de equipos de cocina">
+    <div class="field-row">
+      <div><label>Fecha</label><input id="f-fecha" type="date" value="${editDraft.fecha}"></div>
+      <div><label>Duración (horas)</label><input id="f-duracion" type="number" step="0.5" min="0" value="${editDraft.duracion||1}"></div>
+    </div>
+    <label>Instructor / facilitador</label><input id="f-instructor" type="text" value="${esc(editDraft.instructor||'')}">
+    <label>Asistentes (nombres separados por coma)</label><textarea id="f-asistentes" rows="2">${esc(editDraft.asistentes||'')}</textarea>
+    <label>Número de asistentes</label><input id="f-asistentesN" type="number" min="0" value="${editDraft.asistentesN||0}">
+    <label>Observaciones</label><input id="f-observaciones" type="text" value="${esc(editDraft.observaciones||'')}">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Registrar</button>
+    </div>
+  </div>`;
+
+  if(tipo==='examenSST') return `<div class="card">
+    <h3 style="margin-top:0">Registrar examen médico SST</h3>
+    <label>Trabajador</label><select id="f-trabajador"><option value="">Selecciona…</option>${colabs}</select>
+    <label>O escribe el nombre</label><input id="f-trabajador-libre" type="text" value="${esc(editDraft.trabajadorLibre||'')}">
+    <div class="field-row">
+      <div><label>Tipo de examen</label><select id="f-tipo">${['Preingreso','Periódico','Post-incapacidad','Egreso'].map(t=>`<option ${(editDraft.tipo||'')==t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div><label>Fecha realización</label><input id="f-fecha" type="date" value="${editDraft.fecha}"></div>
+    </div>
+    <div class="field-row">
+      <div><label>Fecha vencimiento</label><input id="f-fechaVencimiento" type="date" value="${editDraft.fechaVencimiento||''}"></div>
+      <div><label>Aptitud médica</label><select id="f-aptitud">${['Apto','Apto con restricciones','No apto','Pendiente resultado'].map(a=>`<option ${(editDraft.aptitud||'')==a?'selected':''}>${a}</option>`).join('')}</select></div>
+    </div>
+    <label>Observaciones / restricciones</label><textarea id="f-observaciones" rows="2">${esc(editDraft.observaciones||'')}</textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn sec" id="f-cancelar" style="flex:1">Cancelar</button>
+      <button class="btn accent" id="f-guardar" style="flex:1">Registrar</button>
+    </div>
+  </div>`;
+
+  return '<div class="empty">Formulario no disponible.</div>';
+}
+
+function defaultDraft(tipo){
+  const base={fecha:hoy(),trabajador:'',trabajadorLibre:''};
+  if(tipo==='accidente') return {...base,hora:'',descripcion:'',parteAfectada:'',gravedad:'Leve',diasPerdidos:0,causaInmediata:'',causaBasica:'',accionCorrectiva:'',reportadoARL:false};
+  if(tipo==='incidente') return {...base,hora:'',descripcion:'',potencial:'',accionCorrectiva:''};
+  if(tipo==='entregaEPP'||tipo==='entregaEPPfromCat') return {...base,eppId:editDraft?.eppId||'',cantidad:1,obs:''};
+  if(tipo==='nuevoEPP') return {nombre:'',descripcion:'',stock:0,stockMin:5,unidad:'unidades'};
+  if(tipo==='capacitacionSST') return {...base,tema:'',duracion:1,instructor:'',asistentes:'',asistentesN:0,observaciones:''};
+  if(tipo==='examenSST') return {...base,tipo:'Preingreso',fechaVencimiento:'',aptitud:'Pendiente resultado',observaciones:''};
+  return {...base};
+}
+
+function getEditObj(tipo,id){
+  if(tipo==='accidente') return state.accidentes.find(x=>x.id===id);
+  if(tipo==='incidente') return state.incidentes.find(x=>x.id===id);
+  if(tipo==='nuevoEPP') return state.catalogoEPP.find(x=>x.id===id);
+  if(tipo==='capacitacionSST') return state.capacitacionesSST.find(x=>x.id===id);
+  if(tipo==='examenSST') return state.examenesSST.find(x=>x.id===id);
+  return null;
+}
+
+// ══════════════════════════════════════════════
+// WIRE FORM & WIRE STATIC
+// ══════════════════════════════════════════════
+function wireForm(tipo){
+  const cancelar=document.getElementById('f-cancelar');
+  if(cancelar) cancelar.onclick=()=>{formActivo=null;editId=null;editDraft=null;render();};
+  const guardar=document.getElementById('f-guardar');
+  if(!guardar) return;
+  guardar.onclick=async()=>{
+    const get=id=>document.getElementById(id)?.value||'';
+    if(tipo==='accidente'){
+      const trabajador=get('f-trabajador-libre')||get('f-trabajador');
+      if(!trabajador){alert('Indica el trabajador.');return;}
+      const obj={id:editId||uid(),numero:(state.accidentes.length+1),fecha:get('f-fecha'),hora:get('f-hora'),trabajador,descripcion:get('f-descripcion'),parteAfectada:get('f-parteAfectada'),gravedad:get('f-gravedad'),diasPerdidos:Number(get('f-diasPerdidos'))||0,causaInmediata:get('f-causaInmediata'),causaBasica:get('f-causaBasica'),accionCorrectiva:get('f-accionCorrectiva'),reportadoARL:get('f-reportadoARL')==='true'};
+      if(editId){const i=state.accidentes.findIndex(x=>x.id===editId);state.accidentes[i]=obj;}else state.accidentes.push(obj);
+      log('Accidente registrado',trabajador+' — '+obj.fecha);
+      await guardar_('accidentes');
+    } else if(tipo==='incidente'){
+      const trabajador=get('f-trabajador-libre')||get('f-trabajador');
+      if(!trabajador){alert('Indica el trabajador.');return;}
+      const obj={id:editId||uid(),numero:(state.incidentes.length+1),fecha:get('f-fecha'),hora:get('f-hora'),trabajador,descripcion:get('f-descripcion'),potencial:get('f-potencial'),accionCorrectiva:get('f-accionCorrectiva')};
+      if(editId){const i=state.incidentes.findIndex(x=>x.id===editId);state.incidentes[i]=obj;}else state.incidentes.push(obj);
+      log('Incidente registrado',trabajador+' — '+obj.fecha);
+      await guardar_('accidentes');
+    } else if(tipo==='entregaEPP'||tipo==='entregaEPPfromCat'){
+      const eppId=get('f-eppId');const trabajador=get('f-trabajador-libre')||get('f-trabajador');
+      if(!eppId||!trabajador){alert('Selecciona el EPP y el trabajador.');return;}
+      const epp=state.catalogoEPP.find(e=>e.id===eppId); const cant=Number(get('f-cantidad'))||1;
+      const obj={id:uid(),eppId,eppNombre:epp?epp.nombre:'',trabajador,fecha:get('f-fecha'),cantidad:cant,obs:get('f-obs')};
+      state.entregasEPP.push(obj);
+      if(epp) epp.stock=Math.max(0,epp.stock-cant);
+      log('Entrega EPP',obj.eppNombre+' → '+trabajador);
+      await guardar_('epp');
+    } else if(tipo==='nuevoEPP'){
+      const nombre=get('f-nombre').trim(); if(!nombre){alert('Escribe el nombre.');return;}
+      const obj={id:editId||uid(),nombre,descripcion:get('f-descripcion'),stock:Number(get('f-stock'))||0,stockMin:Number(get('f-stockMin'))||5,unidad:get('f-unidad')||'unidades'};
+      if(editId){const i=state.catalogoEPP.findIndex(x=>x.id===editId);state.catalogoEPP[i]=obj;}else state.catalogoEPP.push(obj);
+      log('EPP actualizado',nombre);
+      await guardar_('epp');
+    } else if(tipo==='capacitacionSST'){
+      const tema=get('f-tema').trim(); if(!tema){alert('Escribe el tema.');return;}
+      const obj={id:editId||uid(),tema,fecha:get('f-fecha'),duracion:Number(get('f-duracion'))||1,instructor:get('f-instructor'),asistentes:get('f-asistentes'),asistentesN:Number(get('f-asistentesN'))||0,observaciones:get('f-observaciones')};
+      if(editId){const i=state.capacitacionesSST.findIndex(x=>x.id===editId);state.capacitacionesSST[i]=obj;}else state.capacitacionesSST.push(obj);
+      log('Capacitación SST',tema+' — '+obj.fecha);
+      await guardar_('capacitaciones');
+    } else if(tipo==='examenSST'){
+      const trabajador=get('f-trabajador-libre')||get('f-trabajador'); if(!trabajador){alert('Indica el trabajador.');return;}
+      const obj={id:editId||uid(),trabajador,tipo:get('f-tipo'),fecha:get('f-fecha'),fechaVencimiento:get('f-fechaVencimiento'),aptitud:get('f-aptitud'),observaciones:get('f-observaciones')};
+      if(editId){const i=state.examenesSST.findIndex(x=>x.id===editId);state.examenesSST[i]=obj;}else state.examenesSST.push(obj);
+      log('Examen médico SST',trabajador+' — '+obj.tipo);
+      await guardar_('examenes');
+    }
+    formActivo=null;editId=null;editDraft=null;render();
+  };
+  // Peligro form wiring
+  const pgProbEl=document.getElementById('pg-prob');
+  const pgConsEl=document.getElementById('pg-cons');
+  if(pgProbEl&&pgConsEl){
+    const recalc=()=>{
+      const map={Negligible:{Baja:'IV',Media:'IV',Alta:'III'},Leve:{Baja:'IV',Media:'III',Alta:'III'},Moderado:{Baja:'III',Media:'III',Alta:'II'},Grave:{Baja:'III',Media:'II',Alta:'I'},'Muy Grave':{Baja:'II',Media:'I',Alta:'I'}};
+      const nr=(map[pgConsEl.value]||{})[pgProbEl.value]||'III';
+      const chip=document.querySelector('.risk-chip');
+      if(chip){chip.className=`risk-chip risk-${nr}`;chip.textContent=`Nivel de Riesgo: ${nr}`;}
+      editDraft.nivelRiesgo=nr; editDraft.probabilidad=pgProbEl.value; editDraft.consecuencia=pgConsEl.value;
+    };
+    pgProbEl.onchange=recalc; pgConsEl.onchange=recalc;
+  }
+  const pgGuardar=document.getElementById('pg-guardar');
+  if(pgGuardar) pgGuardar.onclick=async()=>{
+    const peligro=(document.getElementById('pg-peligro')?.value||'').trim();
+    if(!peligro){alert('Describe el peligro.');return;}
+    const obj={id:editId||uid(),area:document.getElementById('pg-area')?.value||'',peligro,tipo:document.getElementById('pg-tipo')?.value||'',efecto:document.getElementById('pg-efecto')?.value||'',probabilidad:editDraft.probabilidad||'Media',consecuencia:editDraft.consecuencia||'Moderado',nivelRiesgo:editDraft.nivelRiesgo||'III',controles:document.getElementById('pg-controles')?.value||'',activo:true};
+    if(editId){const i=state.peligros.findIndex(p=>p.id===editId);state.peligros[i]=obj;}else state.peligros.push(obj);
+    log('Peligro/riesgo actualizado',obj.area+': '+peligro.slice(0,50));
+    await guardar_('peligros');
+    formActivo=null;editId=null;editDraft=null;subTab.peligros='matriz';render();
+  };
+  const pgCancel=document.getElementById('pg-cancelar');
+  if(pgCancel) pgCancel.onclick=()=>{formActivo=null;editId=null;editDraft=null;subTab.peligros='matriz';render();};
+}
+
+async function guardar_(bloque){ await guardar(bloque,'config'); }
+
+function wire(){
+  document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab)b.onclick=()=>{activeTab=b.dataset.tab;formActivo=null;editId=null;editDraft=null;render();};});
+  document.querySelectorAll('[data-sub]').forEach(b=>{b.onclick=()=>{const[mod,val]=b.dataset.sub.split(':');subTab[mod]=val;render();};});
+  document.querySelectorAll('[data-open-form]').forEach(b=>{b.onclick=()=>{formActivo=b.dataset.openForm;editId=null;editDraft=null;render();};});
+  // Estándares
+  document.querySelectorAll('[data-est-edit]').forEach(b=>{b.onclick=()=>{editId=b.dataset.estEdit;editDraft=null;formActivo='_estEdit';render();
+    const app=document.getElementById('app');
+    app.innerHTML=renderEstEditForm(editId);
+    const ee=document.getElementById('ee-guardar');
+    if(ee) ee.onclick=async()=>{
+      const idx=state.estandares.findIndex(e=>e.id===editId);
+      state.estandares[idx]={...state.estandares[idx],estado:document.getElementById('ee-estado').value,responsable:document.getElementById('ee-resp').value,fechaObjetivo:document.getElementById('ee-fecha').value,evidencia:document.getElementById('ee-evidencia').value,observaciones:document.getElementById('ee-obs').value};
+      log('Estándar actualizado',state.estandares[idx].codigo);
+      await guardar('estandares','config');
+      formActivo=null;editId=null;editDraft=null;render();
+    };
+    document.getElementById('ee-cancelar').onclick=()=>{formActivo=null;editId=null;editDraft=null;render();};
+  };});
+  // Peligros
+  document.querySelectorAll('[data-peligro-edit]').forEach(b=>{b.onclick=()=>{editId=b.dataset.peligroEdit;editDraft=null;subTab.peligros='nuevo';render();};});
+  document.querySelectorAll('[data-peligro-del]').forEach(b=>{b.onclick=async()=>{const p=state.peligros.find(x=>x.id===b.dataset.peligroDel);if(!p||!confirm('¿Archivar este peligro?'))return;p.activo=false;await guardar('peligros');render();};});
+  // Accidentes / incidentes
+  document.querySelectorAll('[data-acc-edit]').forEach(b=>{b.onclick=()=>{formActivo='accidente';editId=b.dataset.accEdit;editDraft=null;render();};});
+  document.querySelectorAll('[data-acc-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.accidentes=state.accidentes.filter(x=>x.id!==b.dataset.accDel);await guardar('accidentes');render();};});
+  document.querySelectorAll('[data-inc-edit]').forEach(b=>{b.onclick=()=>{formActivo='incidente';editId=b.dataset.incEdit;editDraft=null;render();};});
+  document.querySelectorAll('[data-inc-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.incidentes=state.incidentes.filter(x=>x.id!==b.dataset.incDel);await guardar('accidentes');render();};});
+  // EPP
+  document.querySelectorAll('[data-epp-edit]').forEach(b=>{b.onclick=()=>{formActivo='nuevoEPP';editId=b.dataset.eppEdit;editDraft=null;render();};});
+  document.querySelectorAll('[data-epp-entregar]').forEach(b=>{b.onclick=()=>{formActivo='entregaEPPfromCat';editId=null;editDraft={eppId:b.dataset.eppEntregar,fecha:hoy(),cantidad:1,obs:'',trabajador:'',trabajadorLibre:''};render();};});
+  // Capacitaciones SST
+  document.querySelectorAll('[data-cap-edit]').forEach(b=>{b.onclick=()=>{formActivo='capacitacionSST';editId=b.dataset.capEdit;editDraft=null;render();};});
+  document.querySelectorAll('[data-cap-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.capacitacionesSST=state.capacitacionesSST.filter(x=>x.id!==b.dataset.capDel);await guardar('capacitaciones');render();};});
+  // Exámenes
+  document.querySelectorAll('[data-exam-edit]').forEach(b=>{b.onclick=()=>{formActivo='examenSST';editId=b.dataset.examEdit;editDraft=null;render();};});
+  document.querySelectorAll('[data-exam-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.examenesSST=state.examenesSST.filter(x=>x.id!==b.dataset.examDel);await guardar('examenes');render();};});
+  // Emergencias
+  document.querySelectorAll('[data-emerg-simular]').forEach(b=>{
+    b.onclick=()=>{
+      const planId=b.dataset.emergSimular;
+      const app=document.getElementById('app');
+      const colabs=state.colaboradores.map(c=>`<option>${esc(c)}</option>`).join('');
+      app.innerHTML=`<div class="card"><h3 style="margin-top:0">Registrar simulacro</h3>
+        <div class="field-row"><div><label>Fecha</label><input id="sim-fecha" type="date" value="${hoy()}"></div><div><label>Duración (min)</label><input id="sim-dur" type="number" value="15"></div></div>
+        <label>Participantes</label><input id="sim-part" type="text" placeholder="Número o listado">
+        <label>Observaciones</label><textarea id="sim-obs" rows="2"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn sec" onclick="render()" style="flex:1">Cancelar</button>
+          <button class="btn accent" id="sim-guardar" style="flex:1">Guardar simulacro</button>
+        </div></div>`;
+      document.getElementById('sim-guardar').onclick=async()=>{
+        state.simulacros.push({id:uid(),planId,fecha:document.getElementById('sim-fecha').value,duracion:document.getElementById('sim-dur').value,participantes:document.getElementById('sim-part').value,observaciones:document.getElementById('sim-obs').value});
+        log('Simulacro registrado',state.planesEmergencia.find(p=>p.id===planId)?.nombre||'');
+        await guardar('emergencias','config'); render();
+      };
+    };
+  });
+  // Política
+  const polGuardar=document.getElementById('pol-guardar');
+  if(polGuardar) polGuardar.onclick=async()=>{state.config.politicaSST=document.getElementById('pol-texto').value;await guardar('config');subTab.politica='ver';render();};
+}
+
+// ══════════════════════════════════════════════
+// EXCEL EXPORT
+// ══════════════════════════════════════════════
+function exportarExcelSST(){
+  if(typeof XLSX==='undefined'){alert('Cargando Excel... Intenta de nuevo en 2 segundos.');return;}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.estandares.map(e=>({'Código':e.codigo,'Estándar':e.nombre,'Peso':e.peso+'%','Estado':e.estado,'Responsable':e.responsable,'Fecha Objetivo':e.fechaObjetivo,'Evidencia':e.evidencia}))),'Estándares 0312');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.peligros.filter(p=>p.activo!==false).map(p=>({'Área':p.area,'Peligro':p.peligro,'Tipo':p.tipo,'Efecto':p.efecto,'Probabilidad':p.probabilidad,'Consecuencia':p.consecuencia,'Nivel Riesgo':p.nivelRiesgo,'Controles':p.controles}))),'Matriz Peligros GTC-45');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.accidentes.map(a=>({'N°':a.numero,'Fecha':a.fecha,'Hora':a.hora||'','Trabajador':a.trabajador,'Descripción':a.descripcion,'Gravedad':a.gravedad,'Días Perdidos':a.diasPerdidos,'Causa Inmediata':a.causaInmediata,'Causa Básica':a.causaBasica,'Acción Correctiva':a.accionCorrectiva,'Reportado ARL':a.reportadoARL?'Sí':'No'}))),'Accidentes');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.incidentes.map(i=>({'N°':i.numero,'Fecha':i.fecha,'Trabajador':i.trabajador,'Descripción':i.descripcion,'Potencial':i.potencial,'Acción':i.accionCorrectiva}))),'Incidentes');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.entregasEPP.map(e=>({'Fecha':e.fecha,'EPP':e.eppNombre,'Trabajador':e.trabajador,'Cantidad':e.cantidad,'Observaciones':e.obs}))),'Entregas EPP');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.capacitacionesSST.map(c=>({'Fecha':c.fecha,'Tema':c.tema,'Instructor':c.instructor,'Asistentes':c.asistentes,'Cantidad':c.asistentesN,'Duración (h)':c.duracion}))),'Capacitaciones SST');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(state.examenesSST.map(e=>({'Trabajador':e.trabajador,'Tipo':e.tipo,'Fecha':e.fecha,'Vencimiento':e.fechaVencimiento,'Aptitud':e.aptitud,'Obs':e.observaciones}))),'Exámenes Médicos');
+  XLSX.writeFile(wb,`SST-CarlosFry-${hoy()}.xlsx`);
+  log('Excel SST exportado',hoy());
+}
+
+loadData();
+</script>
+<script type="module">
+window.__fbAlive = true;
+const MODULO = 'sg-sst';
+const SOLO_ADMIN = false;
+const $ = id => document.getElementById(id);
+const overlay = $('loginOverlay');
+const ocultarOverlay = () => { overlay.style.display = 'none'; };
+const paneles = (w, f, d) => { $('lg-wait').style.display = w; $('lg-form').style.display = f; $('lg-denied').style.display = d; };
+const mostrarForm = () => { overlay.style.display = 'flex'; paneles('none', 'block', 'none'); setTimeout(() => $('lg-email').focus(), 50); };
+const mostrarEspera = t => { overlay.style.display = 'flex'; $('lg-wait').textContent = t || 'Verificando acceso…'; paneles('block', 'none', 'none'); };
+const mostrarDenegado = t => { overlay.style.display = 'flex'; paneles('none', 'none', 'block'); $('lg-denied-msg').textContent = t; };
+const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
+const errorEs = c => ({
+  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  'auth/wrong-password': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/invalid-email': 'El correo no tiene un formato válido.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada. Contacta al administrador.',
+  'auth/operation-not-allowed': 'El acceso con correo no está activado en Firebase (Authentication → Método de acceso).',
+  'auth/operation-not-supported-in-this-environment': 'Este visor no permite iniciar sesión. Abre el archivo con Chrome.'
+}[c] || ('No fue posible iniciar sesión' + (c ? ' (' + c + ')' : '') + '. Inténtalo de nuevo.'));
+
+try {
+  const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const base = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [app, auth, fs] = await lim(Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]), 12000);
+
+  const a = app.initializeApp({
+    apiKey: "AIzaSyBPuvraFvFIQ3xstNgDr9mwqlOg9lQ5MR8",
+    authDomain: "sistema-integrado-c3fr.firebaseapp.com",
+    projectId: "sistema-integrado-c3fr",
+    storageBucket: "sistema-integrado-c3fr.firebasestorage.app",
+    messagingSenderId: "380123867256",
+    appId: "1:380123867256:web:04dfc1c91c32335469258d"
+  });
+  let au;
+  try {
+    au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+  } catch (e) { au = auth.getAuth(a); }
+  const db = fs.getFirestore(a);
+  let abierto = false, primera = false;
+  setTimeout(() => {
+    if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
+  }, 8000);
+
+  auth.onAuthStateChanged(au, async user => {
+    primera = true;
+    if (user) {
+      const email = (user.email || '').toLowerCase();
+      mostrarEspera('Verificando permisos…');
+      try {
+        const ps = await lim(fs.getDoc(fs.doc(db, 'permisos', email)), 12000);
+        const p = ps.exists() ? ps.data() : null;
+        const modOk = !!(p && Array.isArray(p.modulos) && p.modulos.indexOf(MODULO) >= 0);
+        const ok = !!(p && p.activo === true && (p.admin === true || (!SOLO_ADMIN && modOk)));
+        if (!ok) {
+          mostrarDenegado(SOLO_ADMIN
+            ? 'La cuenta ' + email + ' no es administradora. Esta sección es solo para administradores.'
+            : 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.');
+          return;
+        }
+      } catch (e) {
+        mostrarDenegado(e && e.code === 'permission-denied'
+          ? 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.'
+          : 'No se pudo verificar tu permiso. Revisa tu conexión y vuelve a intentarlo.');
+        return;
+      }
+      window.__user = email;
+      $('ub-email').textContent = '👤 ' + email;
+      $('userbar').style.display = 'flex';
+      ocultarOverlay();
+      if (!abierto) {
+        abierto = true;
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, collection: fs.collection, getDocs: fs.getDocs, query: fs.query, where: fs.where, orderBy: fs.orderBy, limit: fs.limit, writeBatch: fs.writeBatch });
+      }
+    } else {
+      if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
+      mostrarForm();
+    }
+  });
+
+  const entrar = async () => {
+    const email = $('lg-email').value.trim(), pass = $('lg-pass').value;
+    if (!email || !pass) { msg('Escribe tu correo y contraseña.', 'err'); return; }
+    $('lg-btn').disabled = true; msg('Verificando…');
+    try { await lim(auth.signInWithEmailAndPassword(au, email, pass), 15000); }
+    catch (e) { msg(e.message === 'timeout' ? 'El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.' : errorEs(e.code), 'err'); }
+    $('lg-btn').disabled = false;
+  };
+  $('lg-btn').onclick = entrar;
+  $('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('lg-reset').onclick = async () => {
+    const email = $('lg-email').value.trim();
+    if (!email) { msg('Escribe tu correo arriba y vuelve a tocar esta opción.', 'err'); return; }
+    try { await auth.sendPasswordResetEmail(au, email); msg('Si el correo está registrado, recibirás un enlace para restablecer la contraseña.', 'ok'); }
+    catch (e) { msg(errorEs(e.code), 'err'); }
+  };
+  $('ub-out').onclick = () => auth.signOut(au);
+  $('lg-out2').onclick = () => auth.signOut(au);
+
+} catch (e) {
+  console.error('Firebase no cargó:', e);
+  ocultarOverlay();
+  window.__fbResolve(null);   // modo local: la app sigue funcionando
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

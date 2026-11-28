@@ -207,7 +207,7 @@ async function syncRecords(fb,campo){
     if(r.firma && !firmasOk.has(r.id)) ops.push({t:'set',ref:fb.doc(fb.db,'insp_firmas',r.id),data:{data:r.firma},firmaId:r.id});
   }
   prev.forEach((js,id)=>{
-    if(!now.has(id)){
+    if(!now.has(id) && campo!=='bitacora'){
       ops.push({t:'del',ref:fb.doc(fb.db,col,id)});
       if(js.indexOf('"tieneFirma":true')>=0) ops.push({t:'del',ref:fb.doc(fb.db,'insp_firmas',id)});
     }
