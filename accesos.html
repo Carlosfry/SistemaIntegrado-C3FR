@@ -206,10 +206,10 @@ const $ = id => document.getElementById(id);
 const root = $('acc-app');
 const MODS = [
   ['gestion-documental','Gestión Documental'], ['inspecciones','Inspecciones de Calidad'], ['sg-sst','SG-SST'],
-  ['custodia-legal','Custodia Legal'], ['pqrs','PQRS'], ['produccion-ventas','Producción y Ventas'],
+  ['custodia-legal','Custodia Legal'], ['pqrs','PQRS'], ['produccion-ventas','Producción y Ventas — TODO'], ['produccion-ventas:pedidos','↳ Solo pedidos'], ['produccion-ventas:caja','↳ Solo caja (flujo y cierre)'], ['produccion-ventas:inventario','↳ Solo inventario'], ['produccion-ventas:preparacion','↳ Solo preparación (platos y recetas)'], ['produccion-ventas:proveedores','↳ Solo proveedores'], ['produccion-ventas:analitica','↳ Solo analítica y rentabilidad'],
   ['talento-humano','Talento Humano'], ['contabilidad','Contabilidad Integral'], ['tablero-gerencial','Tablero Gerencial']
 ];
-const nombreMod = id => (MODS.find(m => m[0] === id) || [id, id])[1];
+const nombreMod = id => { const m = MODS.find(x => x[0] === id); if (!m) return id; return id.indexOf(':') > 0 ? 'Prod. y Ventas: ' + m[1].replace('↳ ', '') : m[1]; };
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 if (!fb) {
