@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Custodia Legal — Carlo's Fry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paprika:#C1440E;
+    --paprika-dark:#9A3509;
+    --amber:#E3A72B;
+    --amber-dark:#B3810F;
+    --teal:#0E7C7B;
+    --teal-dark:#0A5C5B;
+    --ink:#2B2118;
+    --ink-soft:#6B5D4F;
+    --paper:#FBF6EC;
+    --paper-dim:#F3ECDD;
+    --card:#FFFFFF;
+    --line:#E4D8C3;
+    --danger:#B23A2E;
+    --shadow: 0 2px 10px rgba(43,33,24,0.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    width:100%;
+    max-width:420px;
+    min-height:100vh;
+    background:var(--paper);
+    position:relative;
+    padding-bottom:78px;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces',serif;margin:0;color:var(--ink);}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  ::selection{background:var(--amber);color:var(--ink);}
+
+  /* Header */
+  header.topbar{
+    background:var(--ink);
+    color:var(--paper);
+    padding:18px 18px 16px;
+    position:sticky;top:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:3px solid var(--paprika);
+  }
+  header.topbar .brand{display:flex;flex-direction:column;gap:1px;}
+  header.topbar .brand .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--amber);
+  }
+  header.topbar .brand h1{font-size:19px;color:#fff;font-weight:600;}
+  header.topbar .pill{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;background:rgba(255,255,255,.08);
+    color:var(--paper);padding:5px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.18);
+  }
+
+  main{padding:16px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadeIn .18s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  /* Dashboard stat grid */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;box-shadow:var(--shadow);
+  }
+  .stat-card .num{font-family:'Fraunces',serif;font-size:26px;font-weight:600;line-height:1;}
+  .stat-card .lbl{font-size:11px;color:var(--ink-soft);margin-top:5px;text-transform:uppercase;letter-spacing:.04em;}
+  .stat-card.alert .num{color:var(--paprika);}
+  .stat-card.warn .num{color:var(--amber-dark);}
+  .stat-card.ok .num{color:var(--teal);}
+
+  .section-title{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:22px 0 10px;
+  }
+  .section-title h2{font-size:16px;}
+  .section-title .link{font-size:12px;color:var(--paprika);font-weight:600;text-decoration:none;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;
+    padding:11px 16px;border-radius:10px;border:none;cursor:pointer;
+    transition:transform .08s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--paprika);color:#fff;}
+  .btn-primary:hover{background:var(--paprika-dark);}
+  .btn-outline{background:transparent;border:1.5px solid var(--ink);color:var(--ink);}
+  .btn-teal{background:var(--teal);color:#fff;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px dashed var(--line);}
+
+  /* Library index card (ficha) — signature element */
+  .ficha{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-top:none;
+    border-radius:0 0 10px 10px;
+    padding:13px 14px 12px;
+    margin-bottom:12px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+  }
+  .ficha::before{
+    content:'';
+    display:block;
+    position:absolute;top:-8px;left:14px;
+    width:38px;height:8px;
+    border-radius:4px 4px 0 0;
+    background:var(--tab-color, var(--teal));
+  }
+  .ficha-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:2px;}
+  .ficha-cat{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase;}
+  .ficha-nombre{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-top:2px;line-height:1.25;}
+  .badge{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;
+    padding:3px 7px;border-radius:20px;white-space:nowrap;letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  .badge-vigente{background:#E4F3EF;color:var(--teal-dark);}
+  .badge-por_vencer{background:#FBEDD3;color:var(--amber-dark);}
+  .badge-vencido{background:#F7DEDA;color:var(--danger);}
+  .badge-sin_vencimiento{background:#EAE4F3;color:#5B4B8A;}
+  .ficha-meta{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:9px;font-size:11.5px;color:var(--ink-soft);}
+  .ficha-meta span b{color:var(--ink);font-weight:600;}
+  .ficha-stamp{
+    margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .ficha-code{
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+    color:var(--paprika-dark);letter-spacing:.03em;
+  }
+  .ficha-code::before{content:'📍 ';}
+  .ficha-file-tag{font-size:10.5px;color:var(--ink-soft);}
+
+  /* Forms */
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin:14px 0 6px;}
+  label .req{color:var(--paprika);}
+  input[type=text], input[type=date], input[type=number], select, textarea{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:9px;
+    font-family:'Inter',sans-serif;font-size:14px;background:#fff;color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  textarea{resize:vertical;min-height:64px;}
+  .hint{font-size:11px;color:var(--ink-soft);margin-top:5px;}
+  .checkrow{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .checkrow input{width:auto;}
+  .code-preview{
+    margin-top:14px;background:var(--paper-dim);border:1px dashed var(--paprika);
+    border-radius:10px;padding:12px;text-align:center;
+  }
+  .code-preview .lbl{font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;}
+  .code-preview .code{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--paprika-dark);margin-top:4px;}
+
+  .filebox{
+    border:2px dashed var(--line);border-radius:12px;padding:20px 14px;text-align:center;
+    margin-top:6px;background:#fff;
+  }
+  .filebox.has-file{border-color:var(--teal);background:#F3FAF9;}
+  .filebox input[type=file]{display:none;}
+  .filebox .fb-label{display:block;cursor:pointer;}
+  .filebox .fb-icon{font-size:26px;}
+  .filebox .fb-text{font-size:12.5px;color:var(--ink-soft);margin-top:6px;}
+  .filebox .fb-preview{max-width:100%;max-height:140px;border-radius:8px;margin-top:8px;}
+
+  /* Search / filters */
+  .search-row{display:flex;gap:8px;margin-bottom:12px;}
+  .search-row input{flex:1;}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch;}
+  .chip{
+    flex:0 0 auto;font-family:'JetBrains Mono',monospace;font-size:11px;padding:6px 11px;
+    border-radius:20px;border:1.5px solid var(--line);color:var(--ink-soft);background:#fff;cursor:pointer;white-space:nowrap;
+  }
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  .empty-state{text-align:center;padding:34px 16px;color:var(--ink-soft);}
+  .empty-state .ico{font-size:34px;margin-bottom:8px;}
+  .empty-state p{font-size:13px;margin-top:4px;}
+
+  /* Bottom nav */
+  nav.tabbar{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:420px;background:#fff;border-top:1px solid var(--line);
+    display:flex;z-index:40;box-shadow:0 -3px 12px rgba(43,33,24,.08);
+  }
+  nav.tabbar button{
+    flex:1;background:none;border:none;padding:9px 2px 8px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:var(--ink-soft);font-family:'Inter';font-size:9.5px;cursor:pointer;
+  }
+  nav.tabbar button .ic{font-size:18px;}
+  nav.tabbar button.active{color:var(--paprika);}
+  nav.tabbar button.fab{position:relative;top:-14px;}
+  nav.tabbar button.fab .ic{
+    background:var(--paprika);color:#fff;width:44px;height:44px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 10px rgba(193,68,14,.4);
+  }
+
+  /* Modal / viewer */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(20,15,10,.72);z-index:100;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal-sheet{
+    width:100%;max-width:420px;max-height:92vh;background:var(--paper);
+    border-radius:18px 18px 0 0;overflow-y:auto;padding:18px 16px 26px;
+    animation:slideUp .2s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(24px);opacity:0;}to{transform:none;opacity:1;}}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .modal-close{background:var(--paper-dim);border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--ink-soft);}
+
+  .viewer-frame{
+    width:100%;height:60vh;border-radius:10px;border:1px solid var(--line);background:#111;overflow:hidden;
+  }
+  .viewer-frame iframe, .viewer-frame img{width:100%;height:100%;object-fit:contain;background:#1b1b1b;}
+  .viewer-frame img{object-fit:contain;}
+
+  .detail-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .detail-row .k{color:var(--ink-soft);}
+  .detail-row .v{font-weight:600;text-align:right;max-width:60%;}
+
+  /* Pointer cards to other systems */
+  .ptr-card{
+    display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:12px 13px;margin-bottom:9px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);
+  }
+  .ptr-card .ic{font-size:20px;width:36px;height:36px;background:var(--paper-dim);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+  .ptr-card .tt{font-size:13px;font-weight:600;}
+  .ptr-card .sb{font-size:11px;color:var(--ink-soft);}
+
+  .alert-strip{
+    background:#FBEDD3;border:1px solid #E8C787;border-radius:11px;padding:11px 13px;margin-bottom:10px;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .alert-strip.danger{background:#F7DEDA;border-color:#E4B3AA;}
+  .alert-strip .ic{font-size:16px;}
+  .alert-strip .tx{font-size:12.5px;line-height:1.4;}
+  .alert-strip .tx b{display:block;font-size:13px;margin-bottom:1px;}
+
+  /* Category catalog list (config) */
+  .cat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+  .cat-row .cc{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--paper-dim);padding:3px 7px;border-radius:6px;}
+  .cat-row .cn{font-size:13px;margin-left:8px;}
+
+  .toast{
+    position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-size:12.5px;
+    z-index:200;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+
+  /* Print labels */
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;top:0;left:0;width:100%;}
+    .label{
+      width:100%;border:1.5px dashed #999;border-radius:6px;padding:10px 12px;margin-bottom:8px;
+      page-break-inside:avoid;font-family:'JetBrains Mono',monospace;
+    }
+    .label .lcode{font-size:22px;font-weight:700;}
+    .label .lname{font-family:'Fraunces',serif;font-size:14px;margin:3px 0;}
+    .label .lmeta{font-size:10px;color:#444;}
+  }
+
+  .field-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .pin-box{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+  .pin-box input{width:44px;text-align:center;font-size:20px;padding:10px 0;}
+
+  .divider-lbl{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);margin:18px 0 8px;display:flex;align-items:center;gap:8px;
+  }
+  .divider-lbl::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  .norm-box{
+    background:#F1EDE1;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;
+    padding:10px 12px;font-size:11.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:16px;
+  }
+
+  #loginOverlay,#userbar{--ink:#1A1512;--paper-raised:#fff;--paprika:#F1660A;--paprika-dark:#C24E00;--ink-soft:#5A5148;--teal:#1A6B4A;}
+  #loginOverlay{position:fixed;inset:0;z-index:10000;background:var(--ink);display:flex;align-items:center;justify-content:center;padding:20px;}
+  #loginOverlay .lg-card{background:var(--paper-raised);border-radius:14px;padding:26px 22px;width:100%;max-width:380px;border-top:4px solid var(--paprika);box-shadow:0 12px 40px rgba(0,0,0,.45);}
+  #loginOverlay .lg-eyebrow{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--paprika);margin-bottom:4px;}
+  #loginOverlay h2{font-size:20px;color:var(--ink);margin-bottom:4px;}
+  #loginOverlay .lg-sub{font-size:12px;color:var(--ink-soft);margin-bottom:18px;line-height:1.45;}
+  #loginOverlay label{display:block;font-size:11px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;margin:12px 0 4px;}
+  #loginOverlay input{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid #D9CFC0;border-radius:8px;background:#fff;color:var(--ink);font-family:'Inter';}
+  #loginOverlay input:focus{outline:none;border-color:var(--paprika);}
+  #loginOverlay .lg-btn{width:100%;margin-top:18px;padding:12px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:var(--paprika);color:#fff;cursor:pointer;font-family:'Inter';}
+  #loginOverlay .lg-btn:disabled{opacity:.6;cursor:wait;}
+  #loginOverlay .lg-link{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--paprika-dark);cursor:pointer;background:none;border:none;width:100%;font-family:'Inter';}
+  #loginOverlay .lg-msg{margin-top:12px;font-size:12.5px;min-height:16px;line-height:1.4;}
+  #loginOverlay .lg-msg.err{color:#B3261E;} #loginOverlay .lg-msg.ok{color:var(--teal);}
+  #loginOverlay .lg-legal{margin-top:16px;padding-top:12px;border-top:1px solid #EFE6D6;font-size:10.5px;color:var(--ink-soft);line-height:1.45;}
+  #loginOverlay .lg-wait{text-align:center;color:var(--ink-soft);font-size:13px;padding:10px 0;}
+  #userbar{display:none;margin-top:8px;font-family:'JetBrains Mono';font-size:10px;color:#CBBFAE;align-items:center;gap:10px;flex-wrap:wrap;}
+  #userbar button{font-family:'JetBrains Mono';font-size:10px;background:transparent;color:var(--paprika);border:1px solid var(--paprika);border-radius:999px;padding:3px 10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div id="loginOverlay">
+  <div class="lg-card">
+    <div class="lg-eyebrow">Acceso restringido</div>
+    <h2>CARLO'S FRY</h2>
+    <div class="lg-sub">Custodia Legal y Regulatoria. Ingresa con tu cuenta autorizada.</div>
+    <div id="lg-wait" class="lg-wait">Verificando acceso…</div>
+    <div id="lg-denied" style="display:none">
+      <div id="lg-denied-msg" class="lg-msg err" style="font-size:14px;line-height:1.5"></div>
+      <button id="lg-out2" class="lg-btn" type="button">Cerrar sesión</button>
+      <a class="lg-link" href="./" style="text-decoration:none">← Volver al portal</a>
+    </div>
+    <div id="lg-form" style="display:none">
+      <label for="lg-email">Correo</label>
+      <input id="lg-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none">
+      <label for="lg-pass">Contraseña</label>
+      <input id="lg-pass" type="password" autocomplete="current-password">
+      <button id="lg-btn" class="lg-btn" type="button">Ingresar</button>
+      <button id="lg-reset" class="lg-link" type="button">¿Olvidaste tu contraseña?</button>
+      <div id="lg-msg" class="lg-msg"></div>
+      <div class="lg-legal">Información de uso interno. El tratamiento de datos personales se rige por la Ley 1581 de 2012. Cada acceso y cambio queda registrado en la bitácora.</div>
+    </div>
+  </div>
+</div>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="kicker">Carlo's Fry S.A.S. · NIT 901748322-6 <a href="./" style="color:#CBBFAE;text-decoration:none;margin-left:8px">← Portal</a></span>
+      <h1>Custodia Legal</h1>
+      <div id="userbar"><span id="ub-email"></span><button id="ub-out" type="button">Cerrar sesión</button></div>
+    </div>
+    <span class="pill mono" id="hdrCount">0 doc.</span>
+  </header>
+
+  <main>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="norm-box">📋 Archivo maestro de documentos regulatorios — Resolución 2674/2013, CST, DIAN, Cámara de Comercio, Policía Nacional, Bomberos, Secretaría de Salud, SST y demás entes de control. Cada documento queda vinculado a su carpeta física mediante código de ubicación.</div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Documentos</div></div>
+        <div class="stat-card ok"><div class="num" id="statVigentes">0</div><div class="lbl">Vigentes</div></div>
+        <div class="stat-card warn"><div class="num" id="statPorVencer">0</div><div class="lbl">Por vencer ≤30d</div></div>
+        <div class="stat-card alert"><div class="num" id="statVencidos">0</div><div class="lbl">Vencidos</div></div>
+      </div>
+
+      <div id="alertList"></div>
+
+      <button class="btn btn-primary btn-block" onclick="goTo('nuevo')">＋ Escanear / cargar documento</button>
+
+      <div class="section-title"><h2>Últimos ingresados</h2><a class="link" href="#" onclick="goTo('documentos');return false;">Ver todos →</a></div>
+      <div id="recentList"></div>
+
+      <div class="section-title"><h2>Otros sistemas</h2></div>
+      <div class="ptr-card"><div class="ic">📄</div><div><div class="tt">Gestión Documental</div><div class="sb">Documentos internos, actas, formatos PL-SIG-001</div></div></div>
+      <div class="ptr-card"><div class="ic">🦺</div><div><div class="tt">SG-SST</div><div class="sb">Matriz GTC-45, accidentalidad, exámenes médicos</div></div></div>
+      <div class="ptr-card"><div class="ic">🔍</div><div><div class="tt">Inspecciones</div><div class="sb">Temperaturas, limpieza, áreas controladas</div></div></div>
+      <div class="ptr-card"><div class="ic">👥</div><div><div class="tt">Talento Humano</div><div class="sb">Empleados, contratos, nómina, Reglamento Interno</div></div></div>
+      <div class="ptr-card"><div class="ic">🍟</div><div><div class="tt">Producción y Ventas</div><div class="sb">Inventario, POS, caja, analítica de ventas</div></div></div>
+    </section>
+
+    <!-- ============ DOCUMENTOS (lista) ============ -->
+    <section class="view" id="view-documentos">
+      <h2 style="font-size:18px;margin-bottom:12px;">Archivo de documentos</h2>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Buscar por nombre, código, radicado…" oninput="renderDocList()">
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div class="chips" id="estadoChips">
+        <button class="chip active" data-estado="" onclick="setEstadoFilter('',this)">Todos</button>
+        <button class="chip" data-estado="vigente" onclick="setEstadoFilter('vigente',this)">Vigentes</button>
+        <button class="chip" data-estado="por_vencer" onclick="setEstadoFilter('por_vencer',this)">Por vencer</button>
+        <button class="chip" data-estado="vencido" onclick="setEstadoFilter('vencido',this)">Vencidos</button>
+        <button class="chip" data-estado="sin_vencimiento" onclick="setEstadoFilter('sin_vencimiento',this)">Sin vencimiento</button>
+      </div>
+      <div id="docList"></div>
+    </section>
+
+    <!-- ============ NUEVO DOCUMENTO ============ -->
+    <section class="view" id="view-nuevo">
+      <h2 style="font-size:18px;margin-bottom:4px;">Cargar documento</h2>
+      <p style="font-size:12px;color:var(--ink-soft);margin:4px 0 4px;">El código de ubicación física se genera automáticamente al guardar.</p>
+
+      <label>Categoría regulatoria <span class="req">*</span></label>
+      <select id="fCategoria" onchange="onCategoriaChange()"></select>
+
+      <label>Tipo de documento <span class="req">*</span></label>
+      <select id="fTipo"></select>
+
+      <label>Nombre / descripción <span class="req">*</span></label>
+      <input type="text" id="fNombre" placeholder="Ej: Concepto sanitario favorable local principal">
+
+      <div class="field-two">
+        <div><label>Entidad emisora</label><input type="text" id="fEntidad" placeholder="Ej: Secretaría de Salud"></div>
+        <div><label>N° radicado / documento</label><input type="text" id="fRadicado" placeholder="Ej: 2026-EE-0451"></div>
+      </div>
+
+      <div class="field-two">
+        <div><label>Fecha de expedición</label><input type="date" id="fFechaExp"></div>
+        <div><label>Fecha de vencimiento</label><input type="date" id="fFechaVen"></div>
+      </div>
+      <div class="checkrow"><input type="checkbox" id="fSinVence" onchange="document.getElementById('fFechaVen').disabled=this.checked; if(this.checked) document.getElementById('fFechaVen').value='';"><label style="margin:0;font-weight:500;">Este documento no vence</label></div>
+
+      <label>Archivo escaneado (PDF o imagen) <span class="req">*</span></label>
+      <div class="filebox" id="fileBox">
+        <label class="fb-label" for="fFile">
+          <div class="fb-icon">🗂️</div>
+          <div class="fb-text" id="fbText">Toca para escanear con la cámara o subir un archivo</div>
+        </label>
+        <input type="file" id="fFile" accept="application/pdf,image/*" onchange="onFileSelected(event)">
+      </div>
+      <div class="hint">Las fotos se comprimen automáticamente. Tamaño máx. recomendado: 8&nbsp;MB.</div>
+
+      <label>Notas (opcional)</label>
+      <textarea id="fNotas" placeholder="Observaciones, condiciones, responsable de renovación…"></textarea>
+
+      <div class="code-preview">
+        <div class="lbl">Código de ubicación física asignado</div>
+        <div class="code mono" id="codePreview">—-----</div>
+      </div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:18px;" onclick="saveDocument()">Guardar en el archivo</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="goTo('dashboard')">Cancelar</button>
+    </section>
+
+    <!-- ============ ETIQUETAS ============ -->
+    <section class="view" id="view-etiquetas">
+      <h2 style="font-size:18px;margin-bottom:6px;">Etiquetas para carpeta física</h2>
+      <p style="font-size:12.5px;color:var(--ink-soft);">Imprime las etiquetas y pégalas en la carpeta/folder físico correspondiente a cada código de ubicación.</p>
+      <div class="chips" id="catChipsLabels"></div>
+      <div id="labelPreviewList"></div>
+      <button class="btn btn-teal btn-block" style="margin-top:14px;" onclick="printLabels()">🖨️ Imprimir etiquetas</button>
+    </section>
+
+    <!-- ============ CONFIGURACIÓN ============ -->
+    <section class="view" id="view-config">
+      <h2 style="font-size:18px;margin-bottom:14px;">Configuración</h2>
+
+      <div class="divider-lbl">Categorías regulatorias</div>
+      <div id="catConfigList"></div>
+      <label>Agregar categoría personalizada</label>
+      <div class="field-two">
+        <input type="text" id="newCatCode" placeholder="CÓDIGO (Ej: SENA)" style="text-transform:uppercase;">
+        <input type="text" id="newCatName" placeholder="Nombre">
+      </div>
+      <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="addCategory()">＋ Agregar categoría</button>
+
+      <div class="divider-lbl">Respaldo del archivo</div>
+      <button class="btn btn-outline btn-block" onclick="exportJSON()">⬇ Exportar copia de seguridad (JSON)</button>
+      <label style="margin-top:12px;">Importar copia de seguridad</label>
+      <input type="file" id="importFile" accept="application/json" onchange="importJSON(event)">
+      <p class="hint">La importación combina con lo existente; no borra documentos actuales.</p>
+
+      <div class="divider-lbl">Uso de almacenamiento</div>
+      <p style="font-size:12.5px;color:var(--ink-soft);" id="storageInfo">Calculando…</p>
+
+      <div class="divider-lbl">Seguridad</div>
+      <button class="btn btn-outline btn-block" onclick="openPinModal('change')">Cambiar PIN de administrador</button>
+      <button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="openPinModal('reset')">Borrar todo el archivo</button>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tabbtn active" data-v="dashboard" onclick="goTo('dashboard')"><span class="ic">🏠</span>Inicio</button>
+    <button class="tabbtn" data-v="documentos" onclick="goTo('documentos')"><span class="ic">🗄️</span>Archivo</button>
+    <button class="tabbtn fab" data-v="nuevo" onclick="goTo('nuevo')"><span class="ic">＋</span></button>
+    <button class="tabbtn" data-v="etiquetas" onclick="goTo('etiquetas')"><span class="ic">🏷️</span>Etiquetas</button>
+    <button class="tabbtn" data-v="config" onclick="goTo('config')"><span class="ic">⚙️</span>Ajustes</button>
+  </nav>
+
+</div>
+
+<!-- Modal: detalle / visor -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size:16px;" id="modalTitle">Documento</h3>
+      <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Modal: visor de archivo -->
+<div class="modal-overlay" id="modalViewer">
+  <div class="modal-sheet" style="max-height:96vh;">
+    <div class="modal-header">
+      <h3 style="font-size:14px;" id="viewerTitle">Visor</h3>
+      <button class="modal-close" onclick="closeModal('modalViewer')">✕</button>
+    </div>
+    <div class="viewer-frame" id="viewerFrame"><div style="color:#fff;text-align:center;padding-top:40%;font-size:12px;">Cargando…</div></div>
+  </div>
+</div>
+
+<!-- Modal: PIN -->
+<div class="modal-overlay" id="modalPin">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size:16px;" id="pinTitle">PIN de administrador</h3>
+      <button class="modal-close" onclick="closeModal('modalPin')">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--ink-soft);" id="pinDesc">Ingresa el PIN de 4 dígitos.</p>
+    <input type="text" inputmode="numeric" maxlength="4" id="pinInput" class="mono" style="width:100%;text-align:center;font-size:22px;letter-spacing:8px;padding:12px;border:1.5px solid var(--line);border-radius:9px;">
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitPin()">Confirmar</button>
+  </div>
+</div>
+
+<!-- Print area -->
+<div id="printArea"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CUSTODIA LEGAL Y REGULATORIA — Carlo's Fry S.A.S.
+   Prefijo de almacenamiento aislado: clr_
+   Cumplimiento: Res. 2674/2013, CST, DIAN, CCB, Policía,
+   Bomberos, Secretaría de Salud, SST, INVIMA, Ambiental.
+   ========================================================= */
+
+const PREFIX = 'clr_';
+const CHUNK_SIZE = 800000; // caracteres base64 por bloque (Firestore limita cada documento a 1 MB)
+let DEFAULT_PIN = '1234';
+
+let state = {
+  docs: [],           // metadata (sin binarios)
+  categorias: [],
+  consecutivos: {},   // { "DIAN-2026": 3 }
+  pin: DEFAULT_PIN,
+  filterCat: '',
+  filterEstado: '',
+  pendingFile: null,  // {base64, mime, filename, size}
+  pinAction: null,
+  pinDeleteId: null
+};
+
+const DEFAULT_CATEGORIAS = [
+  {code:'DIAN', name:'DIAN', entidad:'Dirección de Impuestos y Aduanas Nacionales', tipos:['RUT actualizado','Resolución de facturación electrónica','Declaración de renta','Declaración de IVA','Certificado de retención en la fuente','Otro documento DIAN']},
+  {code:'CCB', name:'Cámara de Comercio', entidad:'Cámara de Comercio', tipos:['Matrícula mercantil','Certificado de existencia y representación legal','Renovación de matrícula','Registro de libros de comercio','Otro documento CCB']},
+  {code:'SALUD', name:'Secretaría de Salud', entidad:'Secretaría de Salud', tipos:['Concepto sanitario (Res. 2674/2013)','Acta de visita sanitaria','Curso de manipulación de alimentos','Certificado de fumigación / control de plagas','Certificado de potabilidad del agua','Otro documento Salud']},
+  {code:'BOMB', name:'Bomberos', entidad:'Cuerpo de Bomberos', tipos:['Concepto técnico de seguridad humana','Certificado de revisión de extintores','Otro documento Bomberos']},
+  {code:'POLI', name:'Policía Nacional', entidad:'Policía Nacional', tipos:['Certificado de uso de suelos','Permiso de funcionamiento','Certificado de compatibilidad de uso del suelo','Otro documento Policía']},
+  {code:'AMB', name:'Ambiental', entidad:'Corporación Autónoma Regional', tipos:['Permiso de vertimientos','Manejo de residuos sólidos','Certificado ambiental','Otro documento Ambiental']},
+  {code:'SST', name:'SST / ARL', entidad:'ARL / Ministerio del Trabajo', tipos:['Afiliación ARL','Certificado estándares mínimos (Res. 0312/2019)','Matriz de riesgos GTC-45','Otro documento SST']},
+  {code:'CST', name:'Laboral / CST', entidad:'Ministerio del Trabajo', tipos:['Reglamento interno de trabajo','Planilla PILA','Contrato laboral','Otro documento laboral']},
+  {code:'INVIMA', name:'INVIMA', entidad:'INVIMA', tipos:['Registro sanitario','Notificación sanitaria','Otro documento INVIMA']},
+  {code:'PLAN', name:'Planeación / Curaduría', entidad:'Curaduría Urbana', tipos:['Licencia de construcción','Certificado de nomenclatura','Otro documento Planeación']},
+  {code:'SEG', name:'Seguros', entidad:'Aseguradora', tipos:['Póliza de responsabilidad civil','Póliza todo riesgo','Otro documento de seguros']},
+  {code:'OTRO', name:'Otros', entidad:'', tipos:['Documento general']}
+];
+
+const TAB_COLORS = {DIAN:'#0E7C7B',CCB:'#C1440E',SALUD:'#B23A2E',BOMB:'#E3A72B',POLI:'#2B2118',AMB:'#3F7D3A',SST:'#5B4B8A',CST:'#0E7C7B',INVIMA:'#B3810F',PLAN:'#6B5D4F',SEG:'#8A5B3F',OTRO:'#9A9A9A'};
+
+/* ---------- Nube (Firebase) con respaldo local ----------
+   Misma interfaz de claves de antes (sGet/sSet/sDelete/sList), ahora sobre Firestore:
+   clr_meta -> custodia-legal/meta · clr_doc:<id> -> custodia-legal_docs/<id> · clr_file:<id>:cN -> custodia-legal_files/<id>_cN */
+const COL = 'custodia-legal';
+let cargaOk = false;              // evita sobrescribir la nube si la carga inicial falló
+const listCache = new Map();
+
+window.fbReady = new Promise(function(res){ window.__fbResolve = res; });
+setTimeout(function(){
+  if(!window.__fbAlive){ var o=document.getElementById('loginOverlay'); if(o) o.style.display='none'; window.__fbResolve(null); }
+}, 12000);
+
+function setSyncStatus(estado){
+  var el=document.getElementById('sync-status');
+  if(!el){
+    el=document.createElement('div'); el.id='sync-status';
+    el.style.cssText='position:fixed;bottom:76px;right:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;font-family:JetBrains Mono,monospace;z-index:9999;transition:opacity .4s;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none';
+    document.body.appendChild(el);
+  }
+  var cfg={
+    cargando:{bg:'#1A1512',c:'#FFF9F0',t:'⏳ Conectando…'},
+    ok:{bg:'#1A6B4A',c:'#fff',t:'✓ Guardado en nube'},
+    local:{bg:'#B8860B',c:'#fff',t:'⚠ Sin nube: guardado solo en este equipo'},
+    error:{bg:'#B3261E',c:'#fff',t:'✗ Error al guardar'}
+  }[estado]||{bg:'#999',c:'#fff',t:estado};
+  el.style.background=cfg.bg; el.style.color=cfg.c; el.textContent=cfg.t; el.style.opacity='1';
+  clearTimeout(setSyncStatus._t);
+  if(estado==='ok') setSyncStatus._t=setTimeout(function(){ el.style.opacity='0'; },2500);
+}
+
+function mapKey(k){
+  const r=k.slice(PREFIX.length);
+  if(r==='meta') return {col:COL,id:'meta'};
+  if(r.indexOf('doc:')===0) return {col:COL+'_docs',id:r.slice(4)};
+  if(r.indexOf('file:')===0) return {col:COL+'_files',id:r.slice(5).replace(':','_')};
+  throw new Error('clave desconocida '+k);
+}
+async function sGet(key){
+  const fb=await window.fbReady;
+  if(!fb){ try{ return localStorage.getItem(key); }catch(e){ return null; } }
+  if(listCache.has(key)){ const v=listCache.get(key); listCache.delete(key); return v; }
+  const m=mapKey(key);
+  const sn=await fb.getDoc(fb.doc(fb.db,m.col,m.id));   // si falla, lanza el error (no se confunde con "no existe")
+  return sn.exists()?sn.data().v:null;
+}
+async function sSet(key,value){
+  const fb=await window.fbReady;
+  if(!fb){
+    try{ localStorage.setItem(key,value); setSyncStatus('local'); return true; }
+    catch(e){ console.error('Respaldo local falló',e); setSyncStatus('error'); return null; }
+  }
+  if(!cargaOk){ setSyncStatus('error'); return null; }
+  try{
+    const m=mapKey(key);
+    await fb.setDoc(fb.doc(fb.db,m.col,m.id),{v:value,por:window.__user||'',en:new Date().toISOString()});
+    setSyncStatus('ok'); return true;
+  }catch(e){ console.error('Firestore escritura falló',key,e); setSyncStatus('error'); return null; }
+}
+async function sDelete(key){
+  const fb=await window.fbReady;
+  if(!fb){ try{ localStorage.removeItem(key); return true; }catch(e){ return null; } }
+  if(!cargaOk){ setSyncStatus('error'); return null; }
+  try{
+    const m=mapKey(key); const wb=fb.writeBatch(fb.db);
+    wb.delete(fb.doc(fb.db,m.col,m.id)); await wb.commit(); setSyncStatus('ok'); return true;
+  }catch(e){ console.error('Firestore borrado falló',key,e); setSyncStatus('error'); return null; }
+}
+async function sList(prefix){
+  const fb=await window.fbReady;
+  if(!fb){
+    const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.indexOf(prefix)===0) out.push(k); } }catch(e){}
+    return out;
+  }
+  if(prefix!==PREFIX+'doc:') return [];
+  const sn=await fb.getDocs(fb.collection(fb.db,COL+'_docs'));
+  const out=[]; sn.forEach(d=>{ const k=PREFIX+'doc:'+d.id; listCache.set(k,d.data().v); out.push(k); });
+  return out;
+}
+
+/* ---------- boot / load ---------- */
+async function loadState(){
+  setSyncStatus('cargando');
+  const fb=await window.fbReady;
+  try{
+    const metaRaw = await sGet(PREFIX+'meta');          // lanza error si no hay conexión
+    if(fb) cargaOk = true;                              // la lectura funcionó: ya es seguro escribir
+    if(metaRaw){
+      const meta = JSON.parse(metaRaw);
+      state.categorias = meta.categorias || DEFAULT_CATEGORIAS;
+      state.consecutivos = meta.consecutivos || {};
+      state.pin = meta.pin || DEFAULT_PIN;
+    } else {
+      state.categorias = JSON.parse(JSON.stringify(DEFAULT_CATEGORIAS));
+      state.consecutivos = {};
+      state.pin = DEFAULT_PIN;
+      await persistMeta();
+    }
+    const keys = await sList(PREFIX+'doc:');
+    const docs = [];
+    for(const k of keys){
+      const raw = await sGet(k);
+      if(raw){ try{ docs.push(JSON.parse(raw)); }catch(e){} }
+    }
+    docs.sort((a,b)=> (b.fechaCarga||'').localeCompare(a.fechaCarga||''));
+    state.docs = docs;
+    setSyncStatus(fb?'ok':'local');
+  }catch(e){
+    console.error('Error cargando datos',e);
+    cargaOk = false;                                    // bloquea los guardados hasta recargar
+    setSyncStatus('error');
+    state.categorias = JSON.parse(JSON.stringify(DEFAULT_CATEGORIAS));
+    showToast('⚠ No se pudieron cargar los documentos. Revisa tu conexión y recarga la página.');
+  }
+}
+
+async function persistMeta(){
+  return await sSet(PREFIX+'meta', JSON.stringify({categorias:state.categorias, consecutivos:state.consecutivos, pin:state.pin}));
+}
+
+/* ---------- category helpers ---------- */
+function getCategoria(code){ return state.categorias.find(c=>c.code===code); }
+
+function populateCategoriaSelect(){
+  const sel = document.getElementById('fCategoria');
+  sel.innerHTML = state.categorias.map(c=>`<option value="${c.code}">${c.name}</option>`).join('');
+  onCategoriaChange();
+}
+function onCategoriaChange(){
+  const code = document.getElementById('fCategoria').value;
+  const cat = getCategoria(code);
+  const tipoSel = document.getElementById('fTipo');
+  tipoSel.innerHTML = (cat?.tipos||[]).map(t=>`<option value="${t}">${t}</option>`).join('');
+  if(cat && cat.entidad) document.getElementById('fEntidad').value = cat.entidad;
+  updateCodePreview();
+}
+function updateCodePreview(){
+  const code = document.getElementById('fCategoria').value;
+  const year = new Date().getFullYear();
+  const key = code+'-'+year;
+  const next = (state.consecutivos[key]||0)+1;
+  document.getElementById('codePreview').textContent = code+'-'+year+'-'+String(next).padStart(3,'0');
+}
+
+/* ---------- estado / alertas ---------- */
+function computeEstado(doc){
+  if(!doc.fechaVencimiento) return 'sin_vencimiento';
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const venc = new Date(doc.fechaVencimiento+'T00:00:00');
+  const diffDias = Math.round((venc-hoy)/86400000);
+  if(diffDias<0) return 'vencido';
+  if(diffDias<=30) return 'por_vencer';
+  return 'vigente';
+}
+function diasParaVencer(doc){
+  if(!doc.fechaVencimiento) return null;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const venc = new Date(doc.fechaVencimiento+'T00:00:00');
+  return Math.round((venc-hoy)/86400000);
+}
+const ESTADO_LABEL = {vigente:'Vigente', por_vencer:'Por vencer', vencido:'Vencido', sin_vencimiento:'Sin vencimiento'};
+
+/* ---------- navigation ---------- */
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active', b.dataset.v===view));
+  if(view==='documentos') renderDocList();
+  if(view==='nuevo') resetForm();
+  if(view==='etiquetas') renderLabelsView();
+  if(view==='config') renderConfig();
+  window.scrollTo(0,0);
+}
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  const total = state.docs.length;
+  let vigentes=0, porVencer=0, vencidos=0;
+  state.docs.forEach(d=>{
+    const e = computeEstado(d);
+    if(e==='vigente') vigentes++;
+    if(e==='por_vencer') porVencer++;
+    if(e==='vencido') vencidos++;
+  });
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statVigentes').textContent = vigentes;
+  document.getElementById('statPorVencer').textContent = porVencer;
+  document.getElementById('statVencidos').textContent = vencidos;
+  document.getElementById('hdrCount').textContent = total+' doc.';
+
+  const alertHtml = [];
+  const criticos = state.docs.filter(d=>{const e=computeEstado(d); return e==='vencido'||e==='por_vencer';})
+    .sort((a,b)=> (diasParaVencer(a)??999) - (diasParaVencer(b)??999));
+  criticos.slice(0,4).forEach(d=>{
+    const dias = diasParaVencer(d);
+    const isVencido = dias<0;
+    alertHtml.push(`<div class="alert-strip ${isVencido?'danger':''}">
+      <div class="ic">${isVencido?'⛔':'⏳'}</div>
+      <div class="tx"><b>${escapeHtml(d.nombre)}</b>${isVencido? 'Venció hace '+Math.abs(dias)+' día(s) · '+d.codigo : 'Vence en '+dias+' día(s) · '+d.codigo}</div>
+    </div>`);
+  });
+  document.getElementById('alertList').innerHTML = alertHtml.join('') || '';
+
+  document.getElementById('recentList').innerHTML = state.docs.slice(0,3).map(renderFichaHtml).join('') ||
+    `<div class="empty-state"><div class="ico">🗄️</div><p>Aún no hay documentos cargados.<br>Comienza escaneando tu primer documento regulatorio.</p></div>`;
+  bindFichaClicks();
+}
+
+/* ---------- ficha (card) render ---------- */
+function renderFichaHtml(d){
+  const estado = computeEstado(d);
+  const cat = getCategoria(d.categoria);
+  const color = TAB_COLORS[d.categoria] || '#0E7C7B';
+  return `<div class="ficha" style="--tab-color:${color}" data-id="${d.id}">
+    <div class="ficha-top">
+      <div>
+        <div class="ficha-cat">${cat?cat.name:d.categoria} · ${escapeHtml(d.tipo||'')}</div>
+        <div class="ficha-nombre">${escapeHtml(d.nombre)}</div>
+      </div>
+      <span class="badge badge-${estado}">${ESTADO_LABEL[estado]}</span>
+    </div>
+    <div class="ficha-meta">
+      ${d.entidad?`<span>Entidad: <b>${escapeHtml(d.entidad)}</b></span>`:''}
+      ${d.fechaVencimiento?`<span>Vence: <b>${formatDate(d.fechaVencimiento)}</b></span>`:''}
+    </div>
+    <div class="ficha-stamp">
+      <span class="ficha-code">${d.codigo}</span>
+      <span class="ficha-file-tag">${d.archivoMime && d.archivoMime.includes('pdf')?'📄 PDF':'🖼️ Imagen'}</span>
+    </div>
+  </div>`;
+}
+function bindFichaClicks(){
+  document.querySelectorAll('.ficha').forEach(el=>{
+    el.onclick = ()=> openDetail(el.dataset.id);
+  });
+}
+
+/* ---------- lista de documentos ---------- */
+function renderCatChips(){
+  const wrap = document.getElementById('catChips');
+  wrap.innerHTML = `<button class="chip ${state.filterCat===''?'active':''}" onclick="setCatFilter('',this)">Todas</button>` +
+    state.categorias.map(c=>`<button class="chip ${state.filterCat===c.code?'active':''}" onclick="setCatFilter('${c.code}',this)">${c.code}</button>`).join('');
+}
+function setCatFilter(code, btn){
+  state.filterCat = code;
+  document.querySelectorAll('#catChips .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderDocList();
+}
+function setEstadoFilter(estado, btn){
+  state.filterEstado = estado;
+  document.querySelectorAll('#estadoChips .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderDocList();
+}
+function renderDocList(){
+  renderCatChips();
+  const q = (document.getElementById('searchInput').value||'').toLowerCase();
+  let list = state.docs.filter(d=>{
+    if(state.filterCat && d.categoria!==state.filterCat) return false;
+    if(state.filterEstado && computeEstado(d)!==state.filterEstado) return false;
+    if(q){
+      const hay = (d.nombre+' '+d.codigo+' '+(d.radicado||'')+' '+(d.entidad||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('docList').innerHTML = list.map(renderFichaHtml).join('') ||
+    `<div class="empty-state"><div class="ico">🔎</div><p>No hay documentos con esos filtros.</p></div>`;
+  bindFichaClicks();
+}
+
+/* ---------- carga de archivo ---------- */
+function onFileSelected(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const box = document.getElementById('fileBox');
+  const fbText = document.getElementById('fbText');
+  fbText.textContent = 'Procesando '+file.name+'…';
+
+  if(file.type.startsWith('image/')){
+    compressImage(file, (dataUrl, mime, size)=>{
+      state.pendingFile = {base64:dataUrl.split(',')[1], mime:mime, filename:file.name, size:size};
+      box.classList.add('has-file');
+      fbText.innerHTML = `✔ ${escapeHtml(file.name)} (${(size/1024).toFixed(0)} KB)<br><img class="fb-preview" src="${dataUrl}">`;
+    });
+  } else {
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const dataUrl = reader.result;
+      state.pendingFile = {base64:dataUrl.split(',')[1], mime:file.type||'application/pdf', filename:file.name, size:file.size};
+      box.classList.add('has-file');
+      fbText.textContent = `✔ ${file.name} (${(file.size/1024).toFixed(0)} KB) listo para guardar`;
+      if(file.size > 8*1024*1024){
+        showToast('⚠ Archivo grande, puede tardar en guardar');
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+}
+function compressImage(file, cb){
+  const img = new Image();
+  const reader = new FileReader();
+  reader.onload = ()=>{ img.src = reader.result; };
+  img.onload = ()=>{
+    const maxDim = 1600;
+    let {width,height} = img;
+    if(width>maxDim || height>maxDim){
+      const ratio = Math.min(maxDim/width, maxDim/height);
+      width = Math.round(width*ratio); height = Math.round(height*ratio);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width=width; canvas.height=height;
+    canvas.getContext('2d').drawImage(img,0,0,width,height);
+    const dataUrl = canvas.toDataURL('image/jpeg',0.75);
+    const size = Math.round(dataUrl.length*0.75);
+    cb(dataUrl,'image/jpeg',size);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- guardar documento ---------- */
+function resetForm(){
+  populateCategoriaSelect();
+  document.getElementById('fNombre').value='';
+  document.getElementById('fEntidad').value='';
+  document.getElementById('fRadicado').value='';
+  document.getElementById('fFechaExp').value='';
+  document.getElementById('fFechaVen').value='';
+  document.getElementById('fFechaVen').disabled=false;
+  document.getElementById('fSinVence').checked=false;
+  document.getElementById('fNotas').value='';
+  document.getElementById('fFile').value='';
+  document.getElementById('fileBox').classList.remove('has-file');
+  document.getElementById('fbText').textContent = 'Toca para escanear con la cámara o subir un archivo';
+  state.pendingFile = null;
+  updateCodePreview();
+}
+async function saveDocument(){
+  const categoria = document.getElementById('fCategoria').value;
+  const tipo = document.getElementById('fTipo').value;
+  const nombre = document.getElementById('fNombre').value.trim();
+  const sinVence = document.getElementById('fSinVence').checked;
+  const fechaVen = sinVence ? '' : document.getElementById('fFechaVen').value;
+
+  if(!nombre){ showToast('⚠ Escribe el nombre del documento'); return; }
+  if(!state.pendingFile){ showToast('⚠ Adjunta el archivo escaneado'); return; }
+
+  const year = new Date().getFullYear();
+  const ckey = categoria+'-'+year;
+  const consecutivo = (state.consecutivos[ckey]||0)+1;
+  const codigo = ckey+'-'+String(consecutivo).padStart(3,'0');
+  const id = 'd'+Date.now()+Math.random().toString(36).slice(2,7);
+
+  showToast('Guardando…');
+
+  // guardar archivo en bloques
+  const b64 = state.pendingFile.base64;
+  const chunks = [];
+  for(let i=0;i<b64.length;i+=CHUNK_SIZE){ chunks.push(b64.slice(i,i+CHUNK_SIZE)); }
+  let okGuardado = true;
+  for(let i=0;i<chunks.length && okGuardado;i++){
+    showToast('Guardando… '+(i+1)+'/'+chunks.length);
+    okGuardado = !!(await sSet(PREFIX+'file:'+id+':c'+i, chunks[i]));
+  }
+  if(okGuardado) okGuardado = !!(await sSet(PREFIX+'file:'+id+':meta', JSON.stringify({chunks:chunks.length, mime:state.pendingFile.mime, filename:state.pendingFile.filename, size:state.pendingFile.size})));
+  if(!okGuardado){ await limpiarArchivoParcial(id, chunks.length); showToast('⚠ No se pudo guardar el archivo. Verifica tu conexión e inténtalo de nuevo.'); return; }
+
+  const doc = {
+    id, categoria, tipo, nombre,
+    entidad: document.getElementById('fEntidad').value.trim(),
+    radicado: document.getElementById('fRadicado').value.trim(),
+    fechaExpedicion: document.getElementById('fFechaExp').value,
+    fechaVencimiento: fechaVen,
+    notas: document.getElementById('fNotas').value.trim(),
+    codigo, archivoMime: state.pendingFile.mime,
+    fechaCarga: new Date().toISOString(),
+    creadoPor: window.__user||''
+  };
+  if(!(await sSet(PREFIX+'doc:'+id, JSON.stringify(doc)))){ await limpiarArchivoParcial(id, chunks.length); showToast('⚠ No se pudo guardar el documento. Verifica tu conexión e inténtalo de nuevo.'); return; }
+
+  state.consecutivos[ckey] = consecutivo;
+  await persistMeta();
+
+  state.docs.unshift(doc);
+  showToast('✔ Documento guardado — código '+codigo);
+  goTo('documentos');
+}
+
+/* ---------- detalle / visor ---------- */
+async function openDetail(id){
+  const doc = state.docs.find(d=>d.id===id);
+  if(!doc) return;
+  const estado = computeEstado(doc);
+  const cat = getCategoria(doc.categoria);
+  document.getElementById('modalTitle').textContent = doc.nombre;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-row"><span class="k">Categoría</span><span class="v">${cat?cat.name:doc.categoria}</span></div>
+    <div class="detail-row"><span class="k">Tipo</span><span class="v">${escapeHtml(doc.tipo||'—')}</span></div>
+    <div class="detail-row"><span class="k">Entidad emisora</span><span class="v">${escapeHtml(doc.entidad||'—')}</span></div>
+    <div class="detail-row"><span class="k">N° radicado</span><span class="v">${escapeHtml(doc.radicado||'—')}</span></div>
+    <div class="detail-row"><span class="k">Expedición</span><span class="v">${doc.fechaExpedicion?formatDate(doc.fechaExpedicion):'—'}</span></div>
+    <div class="detail-row"><span class="k">Vencimiento</span><span class="v">${doc.fechaVencimiento?formatDate(doc.fechaVencimiento):'Sin vencimiento'}</span></div>
+    <div class="detail-row"><span class="k">Estado</span><span class="v"><span class="badge badge-${estado}">${ESTADO_LABEL[estado]}</span></span></div>
+    <div class="detail-row"><span class="k">Código físico</span><span class="v mono">${doc.codigo}</span></div>
+    ${doc.notas?`<div class="detail-row"><span class="k">Notas</span><span class="v">${escapeHtml(doc.notas)}</span></div>`:''}
+    <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeModal('modalDetail');viewFile('${doc.id}')">👁 Ver documento escaneado</button>
+    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="closeModal('modalDetail');printSingleLabel('${doc.id}')">🏷️ Imprimir etiqueta</button>
+    <button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="confirmDelete('${doc.id}')">🗑 Eliminar documento</button>
+  `;
+  openModal('modalDetail');
+}
+
+async function viewFile(id){
+  const fr = document.getElementById('viewerFrame');
+  const msg = t => '<div style="color:#fff;text-align:center;padding-top:40%;font-size:12px;">'+t+'</div>';
+  document.getElementById('viewerTitle').textContent = 'Cargando documento…';
+  fr.innerHTML = msg('Cargando…');
+  openModal('modalViewer');
+  try{
+    const metaRaw = await sGet(PREFIX+'file:'+id+':meta');
+    if(!metaRaw){ fr.innerHTML = msg('No se encontró el archivo.'); return; }
+    const meta = JSON.parse(metaRaw);
+    let b64 = '';
+    for(let i=0;i<meta.chunks;i++){
+      const c = await sGet(PREFIX+'file:'+id+':c'+i);
+      if(c==null) throw new Error('falta el bloque '+i);
+      b64 += c;
+    }
+    const bin = atob(b64); const u8 = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8],{type:meta.mime}));
+    document.getElementById('viewerTitle').textContent = meta.filename || 'Documento';
+    const bt = 'flex:1;text-align:center;padding:9px;border-radius:8px;background:#fff;color:#1b1b1b;font-weight:700;font-size:12px;text-decoration:none;';
+    const barra = '<div style="display:flex;gap:8px;padding:8px;background:#1b1b1b"><a href="'+url+'" target="_blank" rel="noopener" style="'+bt+'">↗ Abrir</a><a href="'+url+'" download="'+escapeHtml(meta.filename||'documento')+'" style="'+bt+'">⬇ Descargar</a></div>';
+    fr.innerHTML = barra + (meta.mime.includes('pdf')
+      ? '<iframe src="'+url+'" style="height:calc(100% - 52px)"></iframe>'
+      : '<img src="'+url+'" style="height:calc(100% - 52px)">');
+  }catch(e){ console.error(e); fr.innerHTML = msg('No se pudo cargar el documento. Verifica tu conexión.'); }
+}
+
+function confirmDelete(id){
+  closeModal('modalDetail');
+  state.pinDeleteId = id;
+  openPinModal('delete');
+}
+async function limpiarArchivoParcial(id, n){
+  for(let i=0;i<n;i++){ await sDelete(PREFIX+'file:'+id+':c'+i); }
+  await sDelete(PREFIX+'file:'+id+':meta');
+}
+async function borrarDocCompleto(id){
+  const metaRaw = await sGet(PREFIX+'file:'+id+':meta');      // lanza error si no hay conexión
+  if(metaRaw){
+    const m = JSON.parse(metaRaw);
+    for(let i=0;i<m.chunks;i++){ if(!(await sDelete(PREFIX+'file:'+id+':c'+i))) return false; }
+    if(!(await sDelete(PREFIX+'file:'+id+':meta'))) return false;
+  }
+  return !!(await sDelete(PREFIX+'doc:'+id));
+}
+async function deleteDocument(id){
+  const doc = state.docs.find(d=>d.id===id);
+  if(!doc) return;
+  try{ if(!(await borrarDocCompleto(id))) throw new Error('fallo'); }
+  catch(e){ showToast('⚠ No se pudo eliminar. Verifica tu conexión.'); return; }
+  state.docs = state.docs.filter(d=>d.id!==id);
+  showToast('Documento eliminado');
+  renderDashboard(); renderDocList();
+}
+
+/* ---------- etiquetas ---------- */
+function renderLabelsView(){
+  const wrap = document.getElementById('catChipsLabels');
+  wrap.innerHTML = `<button class="chip ${state.filterCat===''?'active':''}" onclick="setLabelCatFilter('',this)">Todas</button>` +
+    state.categorias.map(c=>`<button class="chip ${state.filterCat===c.code?'active':''}" onclick="setLabelCatFilter('${c.code}',this)">${c.code}</button>`).join('');
+  renderLabelPreview();
+}
+function setLabelCatFilter(code,btn){
+  state.filterCat = code;
+  document.querySelectorAll('#catChipsLabels .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderLabelPreview();
+}
+function renderLabelPreview(){
+  const list = state.docs.filter(d=> !state.filterCat || d.categoria===state.filterCat);
+  document.getElementById('labelPreviewList').innerHTML = list.map(d=>`
+    <div class="ficha" style="--tab-color:${TAB_COLORS[d.categoria]||'#0E7C7B'};cursor:default;">
+      <div class="ficha-code" style="font-size:16px;">${d.codigo}</div>
+      <div class="ficha-nombre" style="font-size:13px;margin-top:3px;">${escapeHtml(d.nombre)}</div>
+    </div>`).join('') || `<div class="empty-state"><div class="ico">🏷️</div><p>No hay documentos en esta categoría.</p></div>`;
+}
+function printLabels(){
+  const list = state.docs.filter(d=> !state.filterCat || d.categoria===state.filterCat);
+  if(!list.length){ showToast('No hay documentos para imprimir'); return; }
+  document.getElementById('printArea').innerHTML = list.map(labelHtml).join('');
+  window.print();
+}
+function printSingleLabel(id){
+  const doc = state.docs.find(d=>d.id===id);
+  if(!doc) return;
+  document.getElementById('printArea').innerHTML = labelHtml(doc);
+  window.print();
+}
+function labelHtml(d){
+  const cat = getCategoria(d.categoria);
+  return `<div class="label">
+    <div class="lcode">${d.codigo}</div>
+    <div class="lname">${escapeHtml(d.nombre)}</div>
+    <div class="lmeta">${cat?cat.name:d.categoria} · Carlo's Fry Fast Food Restaurant S.A.S. · NIT 901748322-6</div>
+  </div>`;
+}
+
+/* ---------- configuración ---------- */
+function renderConfig(){
+  document.getElementById('catConfigList').innerHTML = state.categorias.map(c=>
+    `<div class="cat-row"><div><span class="cc mono">${c.code}</span><span class="cn">${c.name}</span></div><span style="font-size:11px;color:var(--ink-soft);">${(c.tipos||[]).length} tipos</span></div>`
+  ).join('');
+  estimateStorage();
+}
+async function addCategory(){
+  const code = document.getElementById('newCatCode').value.trim().toUpperCase();
+  const name = document.getElementById('newCatName').value.trim();
+  if(!code || !name){ showToast('⚠ Completa código y nombre'); return; }
+  if(getCategoria(code)){ showToast('⚠ Ese código ya existe'); return; }
+  state.categorias.push({code, name, entidad:'', tipos:['Documento general']});
+  await persistMeta();
+  document.getElementById('newCatCode').value='';
+  document.getElementById('newCatName').value='';
+  showToast('✔ Categoría agregada');
+  renderConfig();
+}
+async function estimateStorage(){ try{ await _estimateStorage(); }catch(e){ document.getElementById('storageInfo').textContent='No se pudo calcular (sin conexión).'; } }
+async function _estimateStorage(){
+  let bytes = 0, count=0;
+  for(const d of state.docs){
+    const metaRaw = await sGet(PREFIX+'file:'+d.id+':meta');
+    if(metaRaw){ const m = JSON.parse(metaRaw); bytes += m.size||0; count++; }
+  }
+  document.getElementById('storageInfo').textContent = count+' archivo(s) escaneados · '+(bytes/1024/1024).toFixed(1)+' MB aprox. almacenados en la nube.';
+}
+
+/* ---------- export / import ---------- */
+async function exportJSON(){ try{ await _exportJSON(); }catch(e){ console.error(e); showToast('⚠ No se pudo generar la copia. Verifica tu conexión.'); } }
+async function _exportJSON(){
+  const files = {};
+  for(const d of state.docs){
+    const metaRaw = await sGet(PREFIX+'file:'+d.id+':meta');
+    if(!metaRaw) continue;
+    const meta = JSON.parse(metaRaw);
+    let b64='';
+    for(let i=0;i<meta.chunks;i++){ b64 += (await sGet(PREFIX+'file:'+d.id+':c'+i)) || ''; }
+    files[d.id] = {meta, base64:b64};
+  }
+  const payload = {tipo:'custodia-legal-carlos-fry', version:1, exportadoEl:new Date().toISOString(),
+    categorias:state.categorias, consecutivos:state.consecutivos, docs:state.docs, files};
+  const blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='custodia-legal-carlos-fry-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  showToast('✔ Copia de seguridad exportada');
+}
+function importJSON(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      const payload = JSON.parse(reader.result);
+      if(payload.tipo!=='custodia-legal-carlos-fry'){ showToast('⚠ Archivo no válido para este sistema'); return; }
+      const existingIds = new Set(state.docs.map(d=>d.id));
+      for(const doc of payload.docs||[]){
+        if(existingIds.has(doc.id)) continue;
+        if(!(await sSet(PREFIX+'doc:'+doc.id, JSON.stringify(doc)))){ showToast('⚠ La importación se interrumpió. Verifica tu conexión.'); return; }
+        const f = payload.files[doc.id];
+        if(f){
+          const chunks=[]; const b64=f.base64;
+          for(let i=0;i<b64.length;i+=CHUNK_SIZE){ chunks.push(b64.slice(i,i+CHUNK_SIZE)); }
+          for(let i=0;i<chunks.length;i++){ if(!(await sSet(PREFIX+'file:'+doc.id+':c'+i, chunks[i]))){ showToast('⚠ La importación se interrumpió. Verifica tu conexión.'); return; } }
+          await sSet(PREFIX+'file:'+doc.id+':meta', JSON.stringify({...f.meta, chunks:chunks.length}));
+        }
+        state.docs.push(doc);
+      }
+      (payload.categorias||[]).forEach(c=>{ if(!getCategoria(c.code)) state.categorias.push(c); });
+      Object.keys(payload.consecutivos||{}).forEach(k=>{
+        state.consecutivos[k] = Math.max(state.consecutivos[k]||0, payload.consecutivos[k]);
+      });
+      await persistMeta();
+      state.docs.sort((a,b)=> (b.fechaCarga||'').localeCompare(a.fechaCarga||''));
+      showToast('✔ Copia de seguridad importada');
+      renderDashboard(); renderDocList(); renderConfig();
+    }catch(e){ console.error(e); showToast('⚠ No se pudo leer el archivo'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- PIN / seguridad ---------- */
+function openPinModal(action){
+  state.pinAction = action;
+  document.getElementById('pinInput').value='';
+  if(action==='delete'){
+    document.getElementById('pinTitle').textContent = 'Confirmar eliminación';
+    document.getElementById('pinDesc').textContent = 'Ingresa el PIN de administrador para eliminar este documento del archivo.';
+  } else if(action==='change'){
+    document.getElementById('pinTitle').textContent = 'Cambiar PIN';
+    document.getElementById('pinDesc').textContent = 'Ingresa el PIN actual para continuar.';
+  } else {
+    document.getElementById('pinTitle').textContent = 'Borrar todo el archivo';
+    document.getElementById('pinDesc').textContent = '⚠ Esta acción elimina TODOS los documentos y no se puede deshacer. Ingresa el PIN de administrador.';
+  }
+  openModal('modalPin');
+}
+async function submitPin(){
+  const val = document.getElementById('pinInput').value.trim();
+  if(val !== state.pin){ showToast('⚠ PIN incorrecto'); return; }
+  closeModal('modalPin');
+  if(state.pinAction==='delete'){
+    await deleteDocument(state.pinDeleteId);
+    state.pinDeleteId = null;
+  } else if(state.pinAction==='change'){
+    const nuevo = prompt('Nuevo PIN (4 dígitos):');
+    if(nuevo && /^\d{4}$/.test(nuevo)){ state.pin = nuevo; await persistMeta(); showToast('✔ PIN actualizado'); }
+    else if(nuevo){ showToast('⚠ El PIN debe tener 4 dígitos'); }
+  } else if(state.pinAction==='reset'){
+    let fallo = false;
+    for(const d of state.docs.slice()){
+      try{ if(await borrarDocCompleto(d.id)) state.docs = state.docs.filter(x=>x.id!==d.id); else fallo = true; }
+      catch(e){ fallo = true; }
+    }
+    if(!fallo){ state.consecutivos = {}; await persistMeta(); showToast('Archivo reiniciado'); }
+    else showToast('⚠ Algunos documentos no se pudieron eliminar. Verifica tu conexión.');
+    renderDashboard(); renderDocList();
+  }
+}
+
+/* ---------- modal / toast utils ---------- */
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); if(id==='modalViewer') document.getElementById('viewerFrame').innerHTML=''; }
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function formatDate(iso){ if(!iso) return '—'; const [y,m,d]=iso.split('-'); return d+'/'+m+'/'+y; }
+
+document.getElementById('fCategoria');
+['fFechaExp'].forEach(()=>{});
+
+/* recalc code preview when categoria select is populated dynamically */
+document.addEventListener('change', (e)=>{ if(e.target.id==='fCategoria') updateCodePreview(); });
+
+/* ---------- init ---------- */
+(async function init(){
+  await loadState();
+  renderDashboard();
+})();
+</script>
+<script type="module">
+window.__fbAlive = true;
+const MODULO = 'custodia-legal';
+const SOLO_ADMIN = false;
+const $ = id => document.getElementById(id);
+const overlay = $('loginOverlay');
+const ocultarOverlay = () => { overlay.style.display = 'none'; };
+const paneles = (w, f, d) => { $('lg-wait').style.display = w; $('lg-form').style.display = f; $('lg-denied').style.display = d; };
+const mostrarForm = () => { overlay.style.display = 'flex'; paneles('none', 'block', 'none'); setTimeout(() => $('lg-email').focus(), 50); };
+const mostrarEspera = t => { overlay.style.display = 'flex'; $('lg-wait').textContent = t || 'Verificando acceso…'; paneles('block', 'none', 'none'); };
+const mostrarDenegado = t => { overlay.style.display = 'flex'; paneles('none', 'none', 'block'); $('lg-denied-msg').textContent = t; };
+const msg = (t, tipo) => { const m = $('lg-msg'); m.textContent = t; m.className = 'lg-msg ' + (tipo || ''); };
+const errorEs = c => ({
+  'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+  'auth/wrong-password': 'Correo o contraseña incorrectos.',
+  'auth/user-not-found': 'Correo o contraseña incorrectos.',
+  'auth/invalid-email': 'El correo no tiene un formato válido.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth/network-request-failed': 'Sin conexión a internet. Verifica tu red.',
+  'auth/user-disabled': 'Esta cuenta está deshabilitada. Contacta al administrador.',
+  'auth/operation-not-allowed': 'El acceso con correo no está activado en Firebase (Authentication → Método de acceso).',
+  'auth/operation-not-supported-in-this-environment': 'Este visor no permite iniciar sesión. Abre el archivo con Chrome.'
+}[c] || ('No fue posible iniciar sesión' + (c ? ' (' + c + ')' : '') + '. Inténtalo de nuevo.'));
+
+try {
+  const lim = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  const base = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [app, auth, fs] = await lim(Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]), 12000);
+
+  const a = app.initializeApp({
+    apiKey: "AIzaSyBPuvraFvFIQ3xstNgDr9mwqlOg9lQ5MR8",
+    authDomain: "sistema-integrado-c3fr.firebaseapp.com",
+    projectId: "sistema-integrado-c3fr",
+    storageBucket: "sistema-integrado-c3fr.firebasestorage.app",
+    messagingSenderId: "380123867256",
+    appId: "1:380123867256:web:04dfc1c91c32335469258d"
+  });
+  let au;
+  try {
+    au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+  } catch (e) { au = auth.getAuth(a); }
+  const db = fs.getFirestore(a);
+  let abierto = false, primera = false;
+  setTimeout(() => {
+    if (!primera) { mostrarForm(); msg('La verificación tardó más de lo normal. Intenta ingresar de todas formas.', 'err'); }
+  }, 8000);
+
+  auth.onAuthStateChanged(au, async user => {
+    primera = true;
+    if (user) {
+      const email = (user.email || '').toLowerCase();
+      mostrarEspera('Verificando permisos…');
+      try {
+        const ps = await lim(fs.getDoc(fs.doc(db, 'permisos', email)), 12000);
+        const p = ps.exists() ? ps.data() : null;
+        const modOk = !!(p && Array.isArray(p.modulos) && p.modulos.indexOf(MODULO) >= 0);
+        const ok = !!(p && p.activo === true && (p.admin === true || (!SOLO_ADMIN && modOk)));
+        if (!ok) {
+          mostrarDenegado(SOLO_ADMIN
+            ? 'La cuenta ' + email + ' no es administradora. Esta sección es solo para administradores.'
+            : 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.');
+          return;
+        }
+      } catch (e) {
+        mostrarDenegado(e && e.code === 'permission-denied'
+          ? 'La cuenta ' + email + ' no tiene acceso a este módulo. Pide al administrador que te asigne el permiso.'
+          : 'No se pudo verificar tu permiso. Revisa tu conexión y vuelve a intentarlo.');
+        return;
+      }
+      window.__user = email;
+      $('ub-email').textContent = '👤 ' + email;
+      $('userbar').style.display = 'flex';
+      ocultarOverlay();
+      if (!abierto) {
+        abierto = true;
+        window.__fbResolve({ db, doc: fs.doc, getDoc: fs.getDoc, setDoc: fs.setDoc, collection: fs.collection, getDocs: fs.getDocs, query: fs.query, where: fs.where, orderBy: fs.orderBy, limit: fs.limit, writeBatch: fs.writeBatch });
+      }
+    } else {
+      if (abierto) { location.reload(); return; }   // cerró sesión: limpia todo de memoria
+      mostrarForm();
+    }
+  });
+
+  const entrar = async () => {
+    const email = $('lg-email').value.trim(), pass = $('lg-pass').value;
+    if (!email || !pass) { msg('Escribe tu correo y contraseña.', 'err'); return; }
+    $('lg-btn').disabled = true; msg('Verificando…');
+    try { await lim(auth.signInWithEmailAndPassword(au, email, pass), 15000); }
+    catch (e) { msg(e.message === 'timeout' ? 'El servidor no respondió. Revisa tu conexión e inténtalo de nuevo.' : errorEs(e.code), 'err'); }
+    $('lg-btn').disabled = false;
+  };
+  $('lg-btn').onclick = entrar;
+  $('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+  $('lg-reset').onclick = async () => {
+    const email = $('lg-email').value.trim();
+    if (!email) { msg('Escribe tu correo arriba y vuelve a tocar esta opción.', 'err'); return; }
+    try { await auth.sendPasswordResetEmail(au, email); msg('Si el correo está registrado, recibirás un enlace para restablecer la contraseña.', 'ok'); }
+    catch (e) { msg(errorEs(e.code), 'err'); }
+  };
+  $('ub-out').onclick = () => auth.signOut(au);
+  $('lg-out2').onclick = () => auth.signOut(au);
+
+} catch (e) {
+  console.error('Firebase no cargó:', e);
+  ocultarOverlay();
+  window.__fbResolve(null);   // modo local: la app sigue funcionando
+}
+</script>
+</body>
+</html>

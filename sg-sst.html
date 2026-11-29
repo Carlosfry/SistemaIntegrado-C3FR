@@ -142,7 +142,7 @@ const BLOQUES={
   emergencias:['planesEmergencia','simulacros'],
   capacitaciones:['capacitacionesSST'],
   examenes:['examenesSST'],
-  config:['config','colaboradores','bitacora'],
+  config:['config','colaboradores','bitacora','archivo'],
 };
 
 const uid=()=>'sst'+Date.now()+Math.floor(Math.random()*9999);
@@ -155,7 +155,7 @@ const fmt=n=>Math.round(n||0).toLocaleString('es-CO');
 // simulacros, capacitaciones, exámenes) y bitácora: 1 documento por registro. Se cargan TODOS los registros
 // (el Decreto 1072/2015 exige conservar los documentos del SG-SST por 20 años).
 const COL = 'sg-sst';
-const REC = ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora'];
+const REC = ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora','archivo'];
 const isRec = c => REC.indexOf(c) >= 0;
 let cargaOk = false;              // evita sobrescribir la nube si la carga inicial falló
 const synced = {};                // campo -> Map(id -> json guardado)
@@ -370,7 +370,7 @@ var state={
 function norm(){
   if(!Array.isArray(state.estandares)||!state.estandares.length) state.estandares=SEED_EST.map(e=>({...e}));
   if(!Array.isArray(state.peligros)||!state.peligros.length) state.peligros=SEED_PELIGROS.map(p=>({...p}));
-  ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[];});
+  ['accidentes','incidentes','entregasEPP','simulacros','capacitacionesSST','examenesSST','bitacora','archivo'].forEach(k=>{if(!Array.isArray(state[k]))state[k]=[];});
   if(!Array.isArray(state.catalogoEPP)||!state.catalogoEPP.length) state.catalogoEPP=SEED_EPP.map(e=>({...e}));
   if(!Array.isArray(state.planesEmergencia)||!state.planesEmergencia.length) state.planesEmergencia=SEED_EMERGENCIAS.map(e=>({...e}));
   if(!Array.isArray(state.colaboradores)||!state.colaboradores.length) state.colaboradores=['Carlos Eduardo Pérez Caicedo'];
@@ -388,6 +388,48 @@ async function loadData(){
     else { await Promise.all(Object.keys(BLOQUES).map(n=>saveBloque(n))); }
     setSyncStatus(fb?'ok':'local');
   }catch(e){ console.warn('Error cargando datos',e); setSyncStatus('error'); }
+}
+
+// ══════════════════════════════════════════════
+// ARCHIVO (en lugar de eliminar): los registros del SG-SST se conservan 20 años (Decreto 1072/2015)
+// ══════════════════════════════════════════════
+const BLOQUE_DE={accidentes:'accidentes',incidentes:'accidentes',capacitacionesSST:'capacitaciones',examenesSST:'examenes'};
+const ETIQ_CAMPO={accidentes:'Accidente',incidentes:'Incidente',capacitacionesSST:'Capacitación',examenesSST:'Examen'};
+function resumenRegistro(r){
+  const t=(r.trabajador||r.tema||r.nombre||r.tipo||r.descripcion||'registro')+'';
+  return (r.fecha?r.fecha+' — ':'')+t.slice(0,60);
+}
+async function archivarRegistro(campo,id){
+  const r=state[campo].find(x=>x.id===id); if(!r) return;
+  const motivo=(prompt('¿Por qué se archiva este registro? (obligatorio)\nQueda guardado, pero deja de contar en listas e indicadores.')||'').trim();
+  if(!motivo){ alert('Para archivar debes indicar el motivo.'); return; }
+  const item={id:uid(),campo,registro:r,motivo,archivadoPor:window.__user||'',archivadoEn:new Date().toISOString()};
+  state.archivo.push(item);
+  if(await saveBloque('config')===false){ state.archivo.pop(); alert('No se pudo archivar. Verifica tu conexión e inténtalo de nuevo.'); return; }   // 1) primero queda la copia
+  state[campo]=state[campo].filter(x=>x.id!==id);
+  log('Registro archivado',ETIQ_CAMPO[campo]+' — '+resumenRegistro(r)+' — '+motivo);
+  await guardar(BLOQUE_DE[campo],'config');                                                                                                  // 2) luego sale de la lista activa
+  render();
+}
+async function restaurarRegistro(arcId){
+  const it=state.archivo.find(x=>x.id===arcId); if(!it) return;
+  if(!confirm('¿Restaurar este registro a la lista activa?')) return;
+  state[it.campo].push(it.registro);
+  if(await saveBloque(BLOQUE_DE[it.campo])===false){ state[it.campo]=state[it.campo].filter(x=>x.id!==it.registro.id); alert('No se pudo restaurar. Inténtalo de nuevo.'); return; }
+  state.archivo=state.archivo.filter(x=>x.id!==arcId);
+  log('Registro restaurado',ETIQ_CAMPO[it.campo]+' — '+resumenRegistro(it.registro));
+  await guardar('config'); render();
+}
+function renderArchivoLink(campos){
+  const items=state.archivo.filter(x=>campos.indexOf(x.campo)>=0).slice().reverse();
+  return `<details style="margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px">
+    <summary style="font-weight:700;font-size:13px;cursor:pointer">📦 Archivo (${items.length})</summary>
+    <div style="font-size:11.5px;color:var(--ink-soft);margin:8px 0">Registros archivados: se conservan, pero no cuentan en listas ni indicadores.</div>
+    ${items.map(it=>`<div style="border-top:1px solid var(--line);padding:9px 0;font-size:12.5px">
+      <div><b>${esc(ETIQ_CAMPO[it.campo]||it.campo)}</b> · ${esc(resumenRegistro(it.registro))}</div>
+      <div style="color:var(--ink-soft);margin:3px 0">Motivo: ${esc(it.motivo)} · ${esc((it.archivadoPor||'').split('@')[0])} · ${esc((it.archivadoEn||'').slice(0,10))}</div>
+      <button class="btn" data-arc-restore="${esc(it.id)}">↩ Restaurar</button></div>`).join('')||'<div style="font-size:12px;color:var(--ink-soft)">Nada archivado.</div>'}
+  </details>`;
 }
 
 // ══════════════════════════════════════════════
@@ -417,6 +459,8 @@ function render(){
     else if(activeTab==='examenes') app.innerHTML=renderExamenes();
     else if(activeTab==='indicadores') app.innerHTML=renderIndicadores();
     else if(activeTab==='politica') app.innerHTML=renderPolitica();
+    const _ar={accidentes:['accidentes','incidentes'],capacitaciones:['capacitacionesSST'],examenes:['examenesSST']}[activeTab];
+    if(_ar){ app.insertAdjacentHTML('beforeend',renderArchivoLink(_ar)); app.querySelectorAll('[data-arc-restore]').forEach(b=>{b.onclick=()=>restaurarRegistro(b.dataset.arcRestore);}); }
     wire();
   }catch(err){
     app.innerHTML=`<div class="warn-box" style="border-color:var(--danger)">Error: ${esc(err.message)}</div><button class="btn full" onclick="formActivo=null;editId=null;editDraft=null;render()">Volver</button>`;
@@ -623,7 +667,7 @@ function renderAccidentes(){
       </div>
       <div class="item-actions">
         <button class="btn sec" data-acc-edit="${a.id}">Ver / Editar</button>
-        <button class="btn danger" data-acc-del="${a.id}">Eliminar</button>
+        <button class="btn" data-acc-del="${a.id}">📦 Archivar</button>
       </div>
     </div>`).join('');
   return `
@@ -654,7 +698,7 @@ function renderIncidentesTab(){
       </div>
       <div class="item-actions">
         <button class="btn sec" data-inc-edit="${inc.id}">Ver / Editar</button>
-        <button class="btn danger" data-inc-del="${inc.id}">Eliminar</button>
+        <button class="btn" data-inc-del="${inc.id}">📦 Archivar</button>
       </div>
     </div>`).join('');
   return `
@@ -785,7 +829,7 @@ function renderCapacitaciones(){
       </div>
       <div class="item-actions">
         <button class="btn sec" data-cap-edit="${c.id}">Editar</button>
-        <button class="btn danger" data-cap-del="${c.id}">Eliminar</button>
+        <button class="btn" data-cap-del="${c.id}">📦 Archivar</button>
       </div>
     </div>`).join('');
   const temas=['Manejo seguro de equipos de cocina','Prevención de caídas y accidentes','Uso correcto de EPP','Manejo de sustancias químicas','Primeros auxilios','Plan de emergencias y evacuación','Riesgo biológico y BPM','Ergonomía y pausas activas','Acoso laboral — Ley 1010/2006','Política de SST'];
@@ -816,7 +860,7 @@ function renderExamenes(){
       </div>
       <div class="item-actions">
         <button class="btn sec" data-exam-edit="${e.id}">Editar</button>
-        <button class="btn danger" data-exam-del="${e.id}">Eliminar</button>
+        <button class="btn" data-exam-del="${e.id}">📦 Archivar</button>
       </div>
     </div>`;
   }).join('');
@@ -1161,18 +1205,18 @@ function wire(){
   document.querySelectorAll('[data-peligro-del]').forEach(b=>{b.onclick=async()=>{const p=state.peligros.find(x=>x.id===b.dataset.peligroDel);if(!p||!confirm('¿Archivar este peligro?'))return;p.activo=false;await guardar('peligros');render();};});
   // Accidentes / incidentes
   document.querySelectorAll('[data-acc-edit]').forEach(b=>{b.onclick=()=>{formActivo='accidente';editId=b.dataset.accEdit;editDraft=null;render();};});
-  document.querySelectorAll('[data-acc-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.accidentes=state.accidentes.filter(x=>x.id!==b.dataset.accDel);await guardar('accidentes');render();};});
+  document.querySelectorAll('[data-acc-del]').forEach(b=>{b.onclick=()=>archivarRegistro('accidentes',b.dataset.accDel);});
   document.querySelectorAll('[data-inc-edit]').forEach(b=>{b.onclick=()=>{formActivo='incidente';editId=b.dataset.incEdit;editDraft=null;render();};});
-  document.querySelectorAll('[data-inc-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.incidentes=state.incidentes.filter(x=>x.id!==b.dataset.incDel);await guardar('accidentes');render();};});
+  document.querySelectorAll('[data-inc-del]').forEach(b=>{b.onclick=()=>archivarRegistro('incidentes',b.dataset.incDel);});
   // EPP
   document.querySelectorAll('[data-epp-edit]').forEach(b=>{b.onclick=()=>{formActivo='nuevoEPP';editId=b.dataset.eppEdit;editDraft=null;render();};});
   document.querySelectorAll('[data-epp-entregar]').forEach(b=>{b.onclick=()=>{formActivo='entregaEPPfromCat';editId=null;editDraft={eppId:b.dataset.eppEntregar,fecha:hoy(),cantidad:1,obs:'',trabajador:'',trabajadorLibre:''};render();};});
   // Capacitaciones SST
   document.querySelectorAll('[data-cap-edit]').forEach(b=>{b.onclick=()=>{formActivo='capacitacionSST';editId=b.dataset.capEdit;editDraft=null;render();};});
-  document.querySelectorAll('[data-cap-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.capacitacionesSST=state.capacitacionesSST.filter(x=>x.id!==b.dataset.capDel);await guardar('capacitaciones');render();};});
+  document.querySelectorAll('[data-cap-del]').forEach(b=>{b.onclick=()=>archivarRegistro('capacitacionesSST',b.dataset.capDel);});
   // Exámenes
   document.querySelectorAll('[data-exam-edit]').forEach(b=>{b.onclick=()=>{formActivo='examenSST';editId=b.dataset.examEdit;editDraft=null;render();};});
-  document.querySelectorAll('[data-exam-del]').forEach(b=>{b.onclick=async()=>{if(!confirm('¿Eliminar?'))return;state.examenesSST=state.examenesSST.filter(x=>x.id!==b.dataset.examDel);await guardar('examenes');render();};});
+  document.querySelectorAll('[data-exam-del]').forEach(b=>{b.onclick=()=>archivarRegistro('examenesSST',b.dataset.examDel);});
   // Emergencias
   document.querySelectorAll('[data-emerg-simular]').forEach(b=>{
     b.onclick=()=>{
